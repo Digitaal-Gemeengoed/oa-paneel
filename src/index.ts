@@ -2,7 +2,7 @@ import { createRoot } from "react-dom/client";
 import { createElement } from "react";
 import type { Adapter } from "@digitaalgemeengoed/oa-contract";
 import { Paneel, type PaneelProps } from "./Paneel";
-import type { Opdracht } from "./modules";
+import type { ModuleId, Opdracht } from "./modules";
 
 import "@utrecht/component-library-css/dist/index.css";
 import "@nl-design-system-unstable/haarlem-design-tokens/dist/index.css";
@@ -20,9 +20,9 @@ export { MODULES, GEBEURTENIS, stuurOpdracht, icoonSvg, isModule, type ModuleId,
 export function plaatsPaneel(
   element: HTMLElement,
   adapter: Adapter,
-  opties: { basis?: string; sessie?: string; knoppen?: "rechts" | "boven"; module?: Opdracht; opnieuwInloggen?: () => void } = {},
+  opties: { basis?: string; sessie?: string; knoppen?: "rechts" | "boven"; module?: Opdracht; opnieuwInloggen?: () => void; modules?: ModuleId[] } = {},
 ): () => void {
   const wortel = createRoot(element);
-  wortel.render(createElement(Paneel, { adapter, basis: opties.basis, sessie: opties.sessie, knoppen: opties.knoppen, module: opties.module, opnieuwInloggen: opties.opnieuwInloggen }));
+  wortel.render(createElement(Paneel, { adapter, basis: opties.basis, sessie: opties.sessie, knoppen: opties.knoppen, module: opties.module, opnieuwInloggen: opties.opnieuwInloggen, modules: opties.modules }));
   return () => wortel.unmount();
 }

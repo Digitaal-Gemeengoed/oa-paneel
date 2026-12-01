@@ -1,5 +1,9 @@
 # Wijzigingen
 
+## 0.24.2 — 2026-12-01
+
+- `plaatsPaneel(..., { modules })`: een werkomgeving kan kiezen welke modules het paneel toont, in die volgorde. Niet genoemde modules staan niet in de navigatie, de sneltoetsen en de hulp, en hun aandachtspunten verschijnen niet bij Overzicht. Zonder `modules` blijft alles zoals het was. Gebruikt door de verkenner (Overzicht, Metadateren, Classificeren, Hulp).
+
 ## 0.24.1 — 2026-11-26
 
 - Anonimiseren in het document: na **Bevestigen** ziet ook de maker van het stuk alleen de originelen binnen zijn eigen niveau (PPL); de herkende waarden daarboven gaan uit het paneel.

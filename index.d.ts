@@ -28,6 +28,8 @@ export interface PaneelProps {
   knoppen?: "rechts" | "boven";
   /** Met welke module het paneel opent (standaard Overzicht); "beoordelen" opent Toegankelijkheid en beoordeelt meteen. */
   module?: Opdracht;
+  /** Alleen deze modules tonen (bijvoorbeeld in de verkenner); zonder: alle. */
+  modules?: ModuleId[];
 }
 
 export declare function Paneel(props: PaneelProps): JSX.Element;
@@ -36,7 +38,15 @@ export declare function Paneel(props: PaneelProps): JSX.Element;
 export declare function plaatsPaneel(
   element: HTMLElement,
   adapter: Adapter,
-  opties?: { basis?: string; sessie?: string; knoppen?: "rechts" | "boven"; module?: Opdracht; opnieuwInloggen?: () => void },
+  opties?: {
+    basis?: string;
+    sessie?: string;
+    knoppen?: "rechts" | "boven";
+    module?: Opdracht;
+    opnieuwInloggen?: () => void;
+    /** Alleen deze modules tonen (bijvoorbeeld in de verkenner); zonder: alle. */
+    modules?: ModuleId[];
+  },
 ): () => void;
 
 export declare const MODULES: ModuleInfo[];

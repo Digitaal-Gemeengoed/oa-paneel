@@ -110,6 +110,12 @@ export interface PaneelProps {
    * een sessiesleutel en zonder dit: geen knop.
    */
   opnieuwInloggen?: () => void;
+  /**
+   * Alleen deze modules tonen (bijvoorbeeld in de verkenner, waar geen
+   * document open is). Zonder: alle. Een verwijzing naar een module die er
+   * niet is, doet niets.
+   */
+  modules?: ModuleId[];
 }
 
 type Melding = { soort: "info" | "warning" | "error" | "ok"; tekst: string; inloggen?: boolean } | null;
@@ -118,7 +124,8 @@ type Melding = { soort: "info" | "warning" | "error" | "ok"; tekst: string; inlo
  * Het paneel van de assistent. Hetzelfde in elke werkomgeving; wat een
  * omgeving niet kan, doet de assistent op een andere manier en zegt dat.
  */
-export function Paneel({ adapter, basis = "", sessie, knoppen = "rechts", module = "ovz", opnieuwInloggen }: PaneelProps) {
+export function Paneel({ adapter, basis = "", sessie, knoppen = "rechts", module = "ovz", opnieuwInloggen, modules }: PaneelProps) {
+  const zichtbaar = useMemo(() => (modules ? MODULES.filter((m) => modules.includes(m.id)) : MODULES), [modules]);
   const inloggen = useMemo(
     () =>
       opnieuwInloggen ??
@@ -129,7 +136,13 @@ export function Paneel({ adapter, basis = "", sessie, knoppen = "rechts", module
           }),
     [opnieuwInloggen, sessie, basis],
   );
-  const [actief, setActief] = useState<ModuleId>(module === "beoordelen" ? "toeg" : module === "anon-selectie" ? "anon" : module);
+  const [actief, zetActief] = useState<ModuleId>(() => {
+    const m: ModuleId = module === "beoordelen" ? "toeg" : module === "anon-selectie" ? "anon" : module;
+    return zichtbaar.some((x) => x.id === m) ? m : zichtbaar[0]!.id;
+  });
+  const setActief = (m: ModuleId) => {
+    if (zichtbaar.some((x) => x.id === m)) zetActief(m);
+  };
   const [aanroepen, setAanroepen] = useState<Aanroep[]>([]);
   const verbinding = useMemo(
     () =>
@@ -483,31 +496,33 @@ export function Paneel({ adapter, basis = "", sessie, knoppen = "rechts", module
   if (vergrendeld && (stand?.object?.voorstellen ?? 0) > 0) aandacht.push({ module: "ovz", tekst: `${stand!.object!.voorstellen} wijzigingsvoorstel${stand!.object!.voorstellen! > 1 ? "len" : ""} wacht op beoordeling` });
   if (bevindingen === null) aandacht.push({ module: "toeg", tekst: "Toegankelijkheid nog niet beoordeeld" });
   else if (openBevindingen) aandacht.push({ module: "toeg", tekst: `${openBevindingen} bevinding${openBevindingen > 1 ? "en" : ""} over toegankelijkheid` });
+  // Alleen wat in deze werkomgeving een module heeft (de verkenner toont er minder).
+  for (let i = aandacht.length - 1; i >= 0; i--) if (!zichtbaar.some((m) => m.id === aandacht[i]!.module)) aandacht.splice(i, 1);
   const teller: Partial<Record<ModuleId, number | string>> = {
     ovz: aandacht.length || undefined,
     meta: ontbreekt.length || undefined,
     toeg: bevindingen === null ? undefined : openBevindingen || undefined,
   };
-  const info = MODULES.find((m) => m.id === actief)!;
+  const info = zichtbaar.find((m) => m.id === actief)!;
 
   function kiesMetPijlen(e: React.KeyboardEvent) {
     const volgende = knoppen === "boven" ? ["ArrowRight", "ArrowLeft"] : ["ArrowDown", "ArrowUp"];
-    const i = MODULES.findIndex((m) => m.id === actief);
+    const i = zichtbaar.findIndex((m) => m.id === actief);
     let j = -1;
-    if (e.key === volgende[0]) j = (i + 1) % MODULES.length;
-    else if (e.key === volgende[1]) j = (i - 1 + MODULES.length) % MODULES.length;
+    if (e.key === volgende[0]) j = (i + 1) % zichtbaar.length;
+    else if (e.key === volgende[1]) j = (i - 1 + zichtbaar.length) % zichtbaar.length;
     else if (e.key === "Home") j = 0;
-    else if (e.key === "End") j = MODULES.length - 1;
+    else if (e.key === "End") j = zichtbaar.length - 1;
     if (j < 0) return;
     e.preventDefault();
-    setActief(MODULES[j].id);
+    setActief(zichtbaar[j]!.id);
     (e.currentTarget.querySelectorAll("button")[j] as HTMLButtonElement | undefined)?.focus();
   }
 
   const rij = (
     <nav className="oa-modules" aria-label="Modules">
       <div role="tablist" aria-orientation={knoppen === "boven" ? "horizontal" : "vertical"} onKeyDown={kiesMetPijlen}>
-        {MODULES.map((m) => (
+        {zichtbaar.map((m) => (
           <button
             key={m.id}
             role="tab"
@@ -1031,7 +1046,7 @@ export function Paneel({ adapter, basis = "", sessie, knoppen = "rechts", module
           <>
             <section className="oa-sectie" aria-label="Modules">
               <dl className="oa-hulp">
-                {MODULES.filter((m) => m.id !== "help").map((m) => (
+                {zichtbaar.filter((m) => m.id !== "help").map((m) => (
                   <div key={m.id}>
                     <dt>
                       <button type="button" className="oa-link" onClick={() => setActief(m.id)}>
