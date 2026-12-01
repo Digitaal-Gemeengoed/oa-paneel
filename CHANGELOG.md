@@ -1,5 +1,11 @@
 # Wijzigingen
 
+## 0.24.4 — 2026-12-01
+
+- **Mappen, dossiers en zaken.** Is de werkomgeving een map (`isMap`), dan kies je bij Metadateren Map, Dossier of Zaak. Overzicht toont de aggregatie met klasse en bewaartermijn, en de inhoud in drie groepen, met *Erbij voegen*.
+- Bij een stuk in een aggregatie: *Hoort bij …* met *Losmaken*; het voorstel om een bestand bij de geregistreerde map te voegen; bij Metadateren de minimale vertrouwelijkheid en de voorstellen uit het dossier; bij Classificeren *volgt de classificatie van …* met *Afwijken…* (met reden) en *Weer volgen*. Een geërfde legal hold staat er met herkomst. Ontwerp: `oa-uitrol/docs/ontwerp/aggregaties.md`.
+- oa-contract 0.16.2, oa-kern 0.16.3.
+
 ## 0.24.3 — 2026-12-01
 
 - **Vernietigen.** Overzicht: *Vernietigen…* voor een persoonlijk stuk (met bevestiging door het woord *vernietigen* te typen) en, voor informatiebeheer, *Legal hold* bij een zakelijk stuk (met reden). Versies: per versie *Vernietigen* (alleen persoonlijk, niet de laatste, geen legal hold).

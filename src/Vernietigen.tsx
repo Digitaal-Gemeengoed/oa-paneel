@@ -117,14 +117,17 @@ export function LegalHold({
 }) {
   const [open, setOpen] = useState(false);
   const [reden, setReden] = useState("");
-  const aan = !!object.legalHold;
-  if (!aan && !beheerder) return null;
+  // Een legal hold van de map, het dossier of de zaak erboven: die hef je daar op, niet hier.
+  const van = object.legalHold?.van;
+  const aan = !!object.legalHold && !van;
+  if (!object.legalHold && !beheerder) return null;
   return (
     <div className="oa-legalhold">
-      {aan && (
+      {object.legalHold && (
         <Paragraph small>
-          <StatusBadge status="danger">legal hold</StatusBadge> sinds {new Date(object.legalHold!.sinds).toLocaleDateString("nl-NL")}: dit stuk mag niet worden vernietigd of
-          onleesbaar gemaakt, ook niet na de bewaartermijn.
+          <StatusBadge status="danger">legal hold</StatusBadge> sinds {new Date(object.legalHold.sinds).toLocaleDateString("nl-NL")}
+          {van ? ` (van ${van.niveau}${van.titel ? ` ${van.titel}` : ""})` : ""}: dit mag niet worden vernietigd of onleesbaar gemaakt, ook niet na de bewaartermijn
+          {object.aggregatie ? ", en dat geldt ook voor alles erin" : ""}.
         </Paragraph>
       )}
       {beheerder && !open && (

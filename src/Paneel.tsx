@@ -18,7 +18,7 @@ import {
   Textarea,
   Textbox,
 } from "@utrecht/component-library-react";
-import { classificatiemodelnaam, heeftVermogen, modelVan, ontbreektVoorStatus, rollenVan, rolWaarden, type Selectielijst, type Aard, type Adapter, type Bevinding, type Gebeurtenis, type Objecttype, type Versie, type WieBenIk } from "@digitaalgemeengoed/oa-contract";
+import { AGGREGATIENIVEAUS, classificatiemodelnaam, heeftVermogen, modelVan, ontbreektVoorStatus, rollenVan, rolWaarden, type Selectielijst, type Aard, type Aggregatieniveau, type Adapter, type Bevinding, type Gebeurtenis, type Objecttype, type Versie, type WieBenIk } from "@digitaalgemeengoed/oa-contract";
 import {
   metadateren,
   toegankelijkheid,
@@ -43,6 +43,7 @@ import { Anonimiseren } from "./Anonimiseren";
 import { AnonimiserenInDocument } from "./AnonimiserenInDocument";
 import { Versies } from "./Versies";
 import { LegalHold, PersoonlijkVernietigen, VernietigdBlok } from "./Vernietigen";
+import { AggregatieInhoud, GeerfdeClassificatie, HoortBij, NIVEAUNAAM, naamVan } from "./Aggregatie";
 import { GEBEURTENIS, Icoon, isModule, MODULES, type ModuleId, type Opdracht } from "./modules";
 
 const THEMA: Record<string, string> = { haarlem: "haarlem-theme" };
@@ -184,6 +185,12 @@ export function Paneel({ adapter, basis = "", sessie, knoppen = "rechts", module
   const [klassen, setKlassen] = useState<ClassificatieAntwoord | null>(null);
   // Een vastgelegde classificatie met een oudere versie van het model: die versie, om het te tonen zoals het is vastgelegd.
   const [klassenToen, setKlassenToen] = useState<{ versie: number; antwoord: ClassificatieAntwoord } | null>(null);
+  /** In de verkenner kan het "document" een map zijn: dan gaat het paneel over een aggregatie (map, dossier, zaak). */
+  const isMap = !!adapter.isMap?.();
+  /** Bij een map die nog niet is vastgelegd: als wat (de medewerker kiest). */
+  const [niveauKeuze, setNiveauKeuze] = useState<Aggregatieniveau>("map");
+  /** Afwijken van de classificatie van de aggregatie: de reden (null = niet aan het afwijken). */
+  const [afwijkReden, setAfwijkReden] = useState<string | null>(null);
   /** Opstarten: hoeveel van de vragen aan de server al beantwoord zijn (voor de voortgangsbalk). */
   const [geladen, setGeladen] = useState(0);
 
@@ -226,7 +233,7 @@ export function Paneel({ adapter, basis = "", sessie, knoppen = "rechts", module
         const tel = <T,>(p: Promise<T>) => p.then((x) => (weg || setGeladen((n) => n + 1), x));
         const [w, actief, s, inhoud] = await Promise.all([
           tel(verbinding.wieBenIk()),
-          tel(verbinding.objecttype(OBJECTTYPE)),
+          tel(verbinding.objecttype(isMap ? "map" : OBJECTTYPE)),
           tel(bepaalStand(adapter, verbinding)),
           tel(adapter.leverInhoud()),
         ]);
@@ -249,9 +256,10 @@ export function Paneel({ adapter, basis = "", sessie, knoppen = "rechts", module
         const eig = await eigenschappen.lees(adapter);
         if (weg) return;
         setMeerdereTitels(eigenschappen.titelRegels(inhoud).length > 1);
-        setVoorstellen(metadateren.suggesties(inhoud, huidig, t, { eigenschappen: eig, wie: w }));
+        // Bij een stuk in een map, dossier of zaak: wat het daarvan als voorstel krijgt, gaat voor.
+        setVoorstellen({ ...metadateren.suggesties(inhoud, huidig, t, { eigenschappen: eig, wie: w }), ...(s.object?.geerfd?.voorstel ?? {}) });
         if (s.terugval) setMelding({ soort: "info", tekst: s.terugval });
-        if (s.object) setAfwijking(await vergelijkMetLaatsteVersie(s, inhoud));
+        if (s.object && !isMap) setAfwijking(await vergelijkMetLaatsteVersie(s, inhoud));
         await laadGeschiedenis(s);
       } catch (e) {
         if (!weg) fout(e);
@@ -274,6 +282,26 @@ export function Paneel({ adapter, basis = "", sessie, knoppen = "rechts", module
       weg = true;
     };
   }, [actief, klassen, wie, verbinding, fout, stand?.object]);
+
+  // Een nieuwe map: het objecttype van het gekozen niveau (map, dossier of zaak).
+  useEffect(() => {
+    if (!isMap || stand?.object || !wie) return;
+    let weg = false;
+    verbinding.objecttype(niveauKeuze).then(
+      (t) => {
+        if (weg) return;
+        setType(t);
+        setActueel(t);
+        // Velden die het nieuwe type ook heeft, blijven staan.
+        const sleutels = new Set(Object.keys((t.schema as { properties?: object }).properties ?? {}));
+        setMetadata((m) => Object.fromEntries(Object.entries(m).filter(([k]) => sleutels.has(k))));
+      },
+      (e) => weg || fout(e),
+    );
+    return () => {
+      weg = true;
+    };
+  }, [isMap, niveauKeuze, stand?.object, wie, verbinding, fout]);
 
   const toenVersie = stand?.object?.classificatie?.modelversie;
   const nuVersie = klassen?.selectielijst ? klassen.model?.versie : undefined;
@@ -309,7 +337,7 @@ export function Paneel({ adapter, basis = "", sessie, knoppen = "rechts", module
     const andereKlasse = klassen2.length > 0 && !klassen2.some((n) => n.toLowerCase() === huidigeNaam?.toLowerCase()) ? klassen2 : null;
     return { ontbreekt, door, andereKlasse };
   }, [klassen, stand?.object, nieuweStatus, metadata, type]);
-  const aard: Aard | null = stand?.object ? (stand.object.aard ?? "zakelijk") : aardKeuze;
+  const aard: Aard | null = isMap ? "zakelijk" : stand?.object ? (stand.object.aard ?? "zakelijk") : aardKeuze;
   const persoonlijk = aard === "persoonlijk";
   const ontbreekt = type && !persoonlijk ? metadateren.bevindingen(type, metadata) : [];
   const model = type ? modelVan(type) : null;
@@ -336,16 +364,17 @@ export function Paneel({ adapter, basis = "", sessie, knoppen = "rechts", module
   const doeRegistreren = () =>
     voerUit("registreren", async () => {
       setFouten({});
-      const s = await registreer(adapter, verbinding, OBJECTTYPE, metadata, aardKeuze ?? "zakelijk", type ?? undefined);
+      const s = await registreer(adapter, verbinding, isMap ? niveauKeuze : OBJECTTYPE, metadata, isMap ? "zakelijk" : (aardKeuze ?? "zakelijk"), type ?? undefined);
       setStand(s);
       setAfwijking("gelijk");
       setMetadata(s.object!.metadata as Record<string, string>);
-      const tekst =
-        aardKeuze === "persoonlijk"
+      const tekst = isMap
+        ? `De map is vastgelegd als ${NIVEAUNAAM[niveauKeuze]}. Bij Overzicht voeg je de stukken erin toe; die volgen dan de classificatie en bewaartermijn.`
+        : aardKeuze === "persoonlijk"
           ? "Het stuk is persoonlijk vastgelegd: in je persoonlijke opslag, alleen voor jou zichtbaar, buiten het archief."
           : "Het stuk is geregistreerd. Het platform heeft het een eigen identificatie gegeven.";
       setMelding(s.terugval ? { soort: "info", tekst: s.terugval } : { soort: "ok", tekst });
-      adapter.toon({ soort: "succes", tekst: aardKeuze === "persoonlijk" ? "Persoonlijk vastgelegd" : "Geregistreerd" });
+      adapter.toon({ soort: "succes", tekst: isMap ? "Map vastgelegd" : aardKeuze === "persoonlijk" ? "Persoonlijk vastgelegd" : "Geregistreerd" });
       await laadGeschiedenis(s);
     });
 
@@ -490,12 +519,12 @@ export function Paneel({ adapter, basis = "", sessie, knoppen = "rechts", module
 
   const openBevindingen = bevindingen?.length ?? 0;
   const aandacht: { module: ModuleId; tekst: string }[] = [];
-  if (stand && !geregistreerd) aandacht.push({ module: "meta", tekst: aard ? "Nog niet vastgelegd" : "Kies zakelijk of persoonlijk" });
-  if (afwijking === "afwijkend") aandacht.push({ module: "ovz", tekst: vergrendeld ? `Gewijzigd sinds versie ${stand?.object?.versies.at(-1)?.nummer}: dien een wijzigingsvoorstel in` : `Gewijzigd sinds versie ${stand?.object?.versies.at(-1)?.nummer}, of een kopie` });
+  if (stand && !geregistreerd) aandacht.push({ module: "meta", tekst: isMap ? "Map nog niet vastgelegd" : aard ? "Nog niet vastgelegd" : "Kies zakelijk of persoonlijk" });
+  if (afwijking === "afwijkend" && !isMap) aandacht.push({ module: "ovz", tekst: vergrendeld ? `Gewijzigd sinds versie ${stand?.object?.versies.at(-1)?.nummer}: dien een wijzigingsvoorstel in` : `Gewijzigd sinds versie ${stand?.object?.versies.at(-1)?.nummer}, of een kopie` });
   if (type && ontbreekt.length) aandacht.push({ module: "meta", tekst: `${ontbreekt.length} verplicht metadataveld${ontbreekt.length > 1 ? "en" : ""} open` });
-  if (stand?.object && !persoonlijk && klasModel && !stand.object.classificatie) aandacht.push({ module: "clas", tekst: "Nog niet geclassificeerd" });
+  if (stand?.object && !persoonlijk && klasModel && !stand.object.classificatie && !stand.object.vernietigd) aandacht.push({ module: "clas", tekst: "Nog niet geclassificeerd" });
   if (vergrendeld && (stand?.object?.voorstellen ?? 0) > 0) aandacht.push({ module: "ovz", tekst: `${stand!.object!.voorstellen} wijzigingsvoorstel${stand!.object!.voorstellen! > 1 ? "len" : ""} wacht op beoordeling` });
-  if (bevindingen === null) aandacht.push({ module: "toeg", tekst: "Toegankelijkheid nog niet beoordeeld" });
+  if (bevindingen === null && !isMap) aandacht.push({ module: "toeg", tekst: "Toegankelijkheid nog niet beoordeeld" });
   else if (openBevindingen) aandacht.push({ module: "toeg", tekst: `${openBevindingen} bevinding${openBevindingen > 1 ? "en" : ""} over toegankelijkheid` });
   // Alleen wat in deze werkomgeving een module heeft (de verkenner toont er minder).
   for (let i = aandacht.length - 1; i >= 0; i--) if (!zichtbaar.some((m) => m.id === aandacht[i]!.module)) aandacht.splice(i, 1);
@@ -600,15 +629,109 @@ export function Paneel({ adapter, basis = "", sessie, knoppen = "rechts", module
               </Paragraph>
             )}
             <section className="oa-sectie" aria-labelledby="oa-stuk">
-              <Heading3 id="oa-stuk">Dit stuk</Heading3>
+              <Heading3 id="oa-stuk">{isMap ? (geregistreerd && stand!.object!.aggregatie ? { map: "Deze map", dossier: "Dit dossier", zaak: "Deze zaak" }[stand!.object!.aggregatie] : "Deze map") : "Dit stuk"}</Heading3>
               {geregistreerd && stand!.object!.vernietigd ? (
                 <VernietigdBlok
                   object={stand!.object!}
                   adapter={adapter}
                   naVerwijderen={() => setMelding({ soort: "info", tekst: "De kopie is verwijderd." })}
                 />
+              ) : isMap && geregistreerd ? (
+                <>
+                  <LegalHold
+                    object={stand!.object!}
+                    beheerder={!!wie?.rollen.includes("beheerder")}
+                    bezig={bezig}
+                    uit={uit}
+                    zet={(aan, reden) =>
+                      voerUit("legalhold", async () => {
+                        const o = await verbinding.zetLegalHold(stand!.object!.identificatie, aan, reden);
+                        setStand({ ...stand!, object: o });
+                        await laadGeschiedenis({ ...stand!, object: o });
+                        setMelding({ soort: "info", tekst: aan ? "Legal hold gezet: geldt ook voor alles erin." : "Legal hold opgeheven." });
+                      })
+                    }
+                  />
+                  <DataList>
+                    <DataListItem>
+                      <DataListKey>Soort</DataListKey>
+                      <DataListValue>{stand!.object!.aggregatie ? NIVEAUNAAM[stand!.object!.aggregatie] : "stuk"}</DataListValue>
+                    </DataListItem>
+                    {type && rolWaarden(type.schema, stand!.object!.metadata as Record<string, unknown>).titel && (
+                      <DataListItem>
+                        <DataListKey>Naam</DataListKey>
+                        <DataListValue>{rolWaarden(type.schema, stand!.object!.metadata as Record<string, unknown>).titel}</DataListValue>
+                      </DataListItem>
+                    )}
+                    <DataListItem>
+                      <DataListKey>Identificatie</DataListKey>
+                      <DataListValue>
+                        <code className="oa-id">{stand!.object!.identificatie}</code>
+                      </DataListValue>
+                    </DataListItem>
+                    {status && (
+                      <DataListItem>
+                        <DataListKey>Status</DataListKey>
+                        <DataListValue>{status}</DataListValue>
+                      </DataListItem>
+                    )}
+                    {stand!.object!.onderdeelVan?.[0] && (
+                      <DataListItem>
+                        <DataListKey>Zit in</DataListKey>
+                        <DataListValue>{stand!.object!.onderdeelVan.map(naamVan).join(", in ")}</DataListValue>
+                      </DataListItem>
+                    )}
+                    {stand!.object!.classificatie && (
+                      <DataListItem>
+                        <DataListKey>Klasse</DataListKey>
+                        <DataListValue>
+                          <button type="button" className="oa-link" onClick={() => setActief("clas")}>
+                            {stand!.object!.classificatie.resultaat}
+                          </button>{" "}
+                          <span className="oa-klein">{stand!.object!.bewaren?.klasse ?? "(selectielijst)"}</span>
+                        </DataListValue>
+                      </DataListItem>
+                    )}
+                    {stand!.object!.bewaren && (
+                      <DataListItem>
+                        <DataListKey>Bewaren</DataListKey>
+                        <DataListValue>
+                          {stand!.object!.bewaren.uitleg}
+                          <span className="oa-klein"> · geldt voor alles erin, tenzij een stuk afwijkt</span>
+                        </DataListValue>
+                      </DataListItem>
+                    )}
+                  </DataList>
+                  {!stand!.object!.classificatie && klasModel && (
+                    <Paragraph small>
+                      Classificeer de {NIVEAUNAAM[stand!.object!.aggregatie ?? "map"]}: de stukken erin volgen die klasse en bewaartermijn. Bij afsluiten gaat de bewaartermijn in.
+                    </Paragraph>
+                  )}
+                  <AggregatieInhoud
+                    object={stand!.object!}
+                    adapter={adapter}
+                    verbinding={verbinding}
+                    melding={(m) => setMelding(m)}
+                    fout={fout}
+                    uit={uit}
+                    naWijziging={() => adapter.toon({ soort: "info", tekst: "Inhoud bijgewerkt" })}
+                  />
+                </>
               ) : geregistreerd ? (
                 <>
+                  <HoortBij
+                    object={stand!.object!}
+                    adapter={adapter}
+                    verbinding={verbinding}
+                    zetObject={(o) => {
+                      setStand({ ...stand!, object: o });
+                      setMetadata(o.metadata as Record<string, string>);
+                      void laadGeschiedenis({ ...stand!, object: o });
+                    }}
+                    melding={(m) => setMelding(m)}
+                    fout={fout}
+                    uit={uit}
+                  />
                   <LegalHold
                     object={stand!.object!}
                     beheerder={!!wie?.rollen.includes("beheerder") && !persoonlijk}
@@ -806,6 +929,11 @@ export function Paneel({ adapter, basis = "", sessie, knoppen = "rechts", module
                     />
                   )}
                 </>
+              ) : isMap ? (
+                <Paragraph>
+                  Deze map is nog niet vastgelegd. Kies bij Metadateren of het een gewone map, een dossier of een zaak is. Daarna voeg je de stukken erin toe; die volgen dan de
+                  classificatie en bewaartermijn, en zijn ten minste zo vertrouwelijk.
+                </Paragraph>
               ) : (
                 <Paragraph>
                   Dit stuk is nog niet vastgelegd. Kies bij Metadateren of het zakelijk of persoonlijk is. Een zakelijk stuk registreer je met metadata; het platform geeft het een
@@ -846,6 +974,27 @@ export function Paneel({ adapter, basis = "", sessie, knoppen = "rechts", module
 
         {actief === "meta" && (
           <section className="oa-sectie" aria-label="Metadata">
+            {isMap ? (
+              <div className="utrecht-form-field">
+                <div className="utrecht-form-label" id="oa-niveau-label">
+                  Wat is deze map? (verplicht)
+                </div>
+                <div className="oa-keuze" role="group" aria-labelledby="oa-niveau-label">
+                  {AGGREGATIENIVEAUS.map((n) => (
+                    <button key={n} type="button" aria-pressed={(stand?.object?.aggregatie ?? niveauKeuze) === n} disabled={geregistreerd} onClick={() => setNiveauKeuze(n)}>
+                      {n === "map" ? "Map" : n === "dossier" ? "Dossier" : "Zaak"}
+                    </button>
+                  ))}
+                </div>
+                <div className="utrecht-form-field__description">
+                  {(stand?.object?.aggregatie ?? niveauKeuze) === "map" && "Een map: ordening, met een classificatie en kenmerken die de stukken erin volgen."}
+                  {(stand?.object?.aggregatie ?? niveauKeuze) === "dossier" && "Een dossier: de stukken over één onderwerp of één persoon; samen bewaard en samen vernietigd."}
+                  {(stand?.object?.aggregatie ?? niveauKeuze) === "zaak" &&
+                    "Een zaak: de stukken van één zaak. De zaak zelf staat in het zaaksysteem; hier het zaaknummer en eventueel de verwijzing."}
+                  {geregistreerd && " Vastgelegd; een ander soort kiezen kan niet meer."}
+                </div>
+              </div>
+            ) : (
             <div className="utrecht-form-field">
               <div className="utrecht-form-label" id="oa-aard-label">
                 Zakelijk of persoonlijk (verplicht)
@@ -872,6 +1021,7 @@ export function Paneel({ adapter, basis = "", sessie, knoppen = "rechts", module
                 {geregistreerd && !persoonlijk && "Zakelijk. Persoonlijk maken kan in het prototype nog niet; straks binnen de bedenktijd, of op verzoek bij de informatiebeheerder."}
               </div>
             </div>
+            )}
             {metadataDicht && (
               <Alert type="info">
                 <Paragraph>Dit stuk is {vergrendeld!.status} en vergrendeld. De metadata wijzigt alleen een vrijgever; die geeft het stuk zo ook vrij.</Paragraph>
@@ -892,6 +1042,11 @@ export function Paneel({ adapter, basis = "", sessie, knoppen = "rechts", module
                         {statusGevolg.door && `Alle stukken in ${statusGevolg.door} krijgen dan de status ${nieuweStatus}, behalve stukken die al vergrendeld zijn. Is een ervan nog niet klaar, dan gaat het niet door.`}
                       </span>
                     )}
+                    {v.rol === "vertrouwelijkheid" && stand?.object?.geerfd?.vertrouwelijkheid && (
+                      <span className="oa-voorstel">
+                        Ten minste <b>{stand.object.geerfd.vertrouwelijkheid.minimum}</b>, zoals {naamVan(stand.object.geerfd.vertrouwelijkheid.van)}.
+                      </span>
+                    )}
                     {meerdereTitels && v.rol === "titel" && !metadata[v.naam] && (
                       <span className="oa-voorstel">
                         Er staan meer regels met het opmaakprofiel Titel. Ruim die eerst op bij Toegankelijkheid; dan stelt de assistent de titel voor.
@@ -899,7 +1054,7 @@ export function Paneel({ adapter, basis = "", sessie, knoppen = "rechts", module
                     )}
                     {voorstellen[v.naam] && !metadata[v.naam] && (
                       <span className="oa-voorstel">
-                        Voorstel: <q>{voorstellen[v.naam]}</q>{" "}
+                        {stand?.object?.geerfd?.voorstel?.[v.naam] === voorstellen[v.naam] ? `Voorstel uit ${naamVan(stand!.object!.geerfd!.van)}` : "Voorstel"}: <q>{voorstellen[v.naam]}</q>{" "}
                         <SubtleButton onClick={() => setMetadata((m) => (type ? metadateren.afgeleid(type, { ...m, [v.naam]: voorstellen[v.naam]! }) : { ...m, [v.naam]: voorstellen[v.naam]! }))}>Overnemen</SubtleButton>
                       </span>
                     )}
@@ -919,7 +1074,7 @@ export function Paneel({ adapter, basis = "", sessie, knoppen = "rechts", module
               )
             ) : (
               <PrimaryActionButton onClick={doeRegistreren} disabled={uit || bezig !== null || !aard} busy={bezig === "registreren"}>
-                {persoonlijk ? "Persoonlijk vastleggen" : "Registreren"}
+                {isMap ? `${niveauKeuze === "map" ? "Map" : niveauKeuze === "dossier" ? "Dossier" : "Zaak"} vastleggen` : persoonlijk ? "Persoonlijk vastleggen" : "Registreren"}
               </PrimaryActionButton>
             )}
             {bezig === "zakelijk" && <Paragraph small>Het stuk gaat naar het archief…</Paragraph>}
@@ -1059,8 +1214,24 @@ export function Paneel({ adapter, basis = "", sessie, knoppen = "rechts", module
           </section>
         )}
 
+        {actief === "clas" && wie && stand?.object && !persoonlijk && !isMap && (
+          <GeerfdeClassificatie
+            object={stand.object}
+            verbinding={verbinding}
+            zetObject={(o) => {
+              setStand({ ...stand, object: o });
+              setAfwijkReden(null);
+              laadGeschiedenis({ ...stand, object: o }).catch(() => undefined);
+            }}
+            melding={(m) => setMelding(m)}
+            fout={fout}
+            uit={uit}
+            reden={afwijkReden}
+            setReden={setAfwijkReden}
+          />
+        )}
         {actief === "clas" && wie && (
-          stand?.object && !persoonlijk ? (
+          stand?.object && !persoonlijk && stand.object.geerfd?.classificatie && !stand.object.afwijking && (afwijkReden ?? "").trim().length < 10 ? null : stand?.object && !persoonlijk ? (
             <Classificeren
               key={stand.object.identificatie}
               adapter={adapter}
@@ -1068,12 +1239,14 @@ export function Paneel({ adapter, basis = "", sessie, knoppen = "rechts", module
               stand={stand}
               setStand={(s) => {
                 setStand(s);
+                setAfwijkReden(null);
                 laadGeschiedenis(s).catch(() => undefined);
               }}
               type={type}
               wie={wie}
               klassen={klassen?.selectielijst ? klassen : null}
               klassenToen={klassenToen && klassenToen.versie === toenVersie ? klassenToen.antwoord : null}
+              afwijkingReden={stand.object.geerfd?.classificatie && !stand.object.afwijking ? (afwijkReden ?? "").trim() : undefined}
               uit={uit}
               melding={(m) => setMelding(m)}
               fout={fout}
@@ -1081,7 +1254,11 @@ export function Paneel({ adapter, basis = "", sessie, knoppen = "rechts", module
           ) : (
             <section className="oa-sectie" aria-label="Classificeren">
               <Paragraph>
-                {persoonlijk ? "Een persoonlijk stuk wordt niet geclassificeerd: het valt buiten het archief." : "Leg het stuk eerst vast (bij Metadateren). Daarna kies je hier de klasse uit de selectielijst."}
+                {persoonlijk
+                  ? "Een persoonlijk stuk wordt niet geclassificeerd: het valt buiten het archief."
+                  : isMap
+                    ? "Leg de map eerst vast (bij Metadateren). Daarna kies je hier de klasse; de stukken erin volgen die."
+                    : "Leg het stuk eerst vast (bij Metadateren). Daarna kies je hier de klasse uit de selectielijst."}
               </Paragraph>
             </section>
           )

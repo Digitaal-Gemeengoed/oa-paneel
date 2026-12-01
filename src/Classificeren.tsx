@@ -50,6 +50,8 @@ interface Props {
   uit: boolean;
   melding: (m: { soort: "ok" | "info" | "error" | "warning"; tekst: string }) => void;
   fout: (e: unknown) => void;
+  /** Bij een stuk in een aggregatie met een classificatie: waarom het afwijkt (gaat mee bij vastleggen). */
+  afwijkingReden?: string;
 }
 
 /**
@@ -146,7 +148,7 @@ export function Classificeren(props: Props) {
   return <Formulier key="nu" {...props} />;
 }
 
-function Formulier({ adapter, verbinding, stand, setStand, type, wie, klassen, uit, melding, fout, toen }: Props & { toen?: { versie: number; nu: number; opnieuw: () => void } }) {
+function Formulier({ adapter, verbinding, stand, setStand, type, wie, klassen, uit, melding, fout, toen, afwijkingReden }: Props & { toen?: { versie: number; nu: number; opnieuw: () => void } }) {
   const object = stand.object!;
   const huidig = object.classificatie ?? null;
   const [keuze, setKeuze] = useState<string>(huidig?.resultaat ?? "");
@@ -295,6 +297,7 @@ function Formulier({ adapter, verbinding, stand, setStand, type, wie, klassen, u
           : {}),
         ...(einddatum ? { einddatumProcesobject: einddatum } : {}),
         ...(isOndersteunend(keuze) && toetsvragen.length ? { toetsvragenBevestigd: bevestigd } : {}),
+        ...(afwijkingReden ? { afwijkingReden } : {}),
       });
       setStand(s);
       melding({ soort: "ok", tekst: `De classificatie is vastgelegd: ${gekozen ? klasseKop(gekozen) : keuze}. ${s.object!.bewaren?.uitleg ?? ""}` });

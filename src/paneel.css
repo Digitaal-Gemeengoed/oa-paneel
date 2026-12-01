@@ -344,3 +344,8 @@
 /* Vernietigen en legal hold */
 .oa-kader-gevaar { border-inline-start-color: #a4262c; background: rgba(164, 38, 44, 0.07); }
 .oa-legalhold { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; margin-block-end: 8px; }
+
+/* Aggregaties: map, dossier, zaak */
+.oa-hoort-bij { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; margin: 4px 0 8px; }
+.oa-onderdelen { margin: 4px 0 8px; padding-inline-start: 18px; }
+.oa-onderdelen li { margin: 2px 0; }
