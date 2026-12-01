@@ -1,5 +1,9 @@
 # Wijzigingen
 
+## 0.24.5 — 2026-12-01
+
+- Knoppen tonen een handje als je erover beweegt (en een verbodsteken als ze uit staan), ook in WebKitGTK (verkenner, LibreOffice), waar de knoppen van Utrecht dat niet zelf doen. Gemeld bij de knop Vernietigen.
+
 ## 0.24.4 — 2026-12-01
 
 - **Mappen, dossiers en zaken.** Is de werkomgeving een map (`isMap`), dan kies je bij Metadateren Map, Dossier of Zaak. Overzicht toont de aggregatie met klasse en bewaartermijn, en de inhoud in drie groepen, met *Erbij voegen*.

@@ -349,3 +349,7 @@
 .oa-hoort-bij { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; margin: 4px 0 8px; }
 .oa-onderdelen { margin: 4px 0 8px; padding-inline-start: 18px; }
 .oa-onderdelen li { margin: 2px 0; }
+
+/* Knoppen: een handje bij wat je kunt aanklikken, ook in WebKitGTK (de verkenner en LibreOffice), waar de knoppen van Utrecht het niet zelf zetten. */
+.oa-paneel button:not(:disabled), .oa-paneel [role="button"]:not([aria-disabled="true"]), .oa-paneel summary, .oa-paneel label:has(> input[type="checkbox"]) { cursor: pointer; }
+.oa-paneel button:disabled { cursor: not-allowed; }
