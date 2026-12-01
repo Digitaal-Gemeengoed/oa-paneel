@@ -1,5 +1,12 @@
 # Wijzigingen
 
+## 0.25.0 — 2026-12-01
+
+- **Module Objecten (`obj`)**, waarvan de werkomgeving de inhoud geeft: `objecten.teken(plek)` als de module opengaat, `objecten.teller(zet)` voor het getal op de knop. Alleen te zien als de werkomgeving erom vraagt (`modules`); niet bij de standaardmodules en niet in de werkbalken van de editors (`ModuleInfo.vanHost`). In de verkenner neemt zij de plaats in van Onderdelen: de gekozen bestanden en mappen.
+- `bijModule`: de werkomgeving hoort welke module open is (de verkenner houdt die open bij een nieuwe selectie).
+- `plaatsPaneel` neemt alle opties van `PaneelProps` over.
+- Bij een map: de verwijzing naar *Naar het platform* zegt nu *bij Objecten* (en de spatie ervoor ontbrak).
+
 ## 0.24.5 — 2026-12-01
 
 - Knoppen tonen een handje als je erover beweegt (en een verbodsteken als ze uit staan), ook in WebKitGTK (verkenner, LibreOffice), waar de knoppen van Utrecht dat niet zelf doen. Gemeld bij de knop Vernietigen.

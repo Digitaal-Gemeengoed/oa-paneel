@@ -2,7 +2,7 @@ import type { Adapter } from "@digitaalgemeengoed/oa-contract";
 import type { JSX } from "react";
 
 /** De modules van de assistent, in de volgorde van de demo (MIRA). */
-export type ModuleId = "ovz" | "ond" | "meta" | "toeg" | "anon" | "clas" | "waar" | "flow" | "help";
+export type ModuleId = "ovz" | "obj" | "ond" | "meta" | "toeg" | "anon" | "clas" | "waar" | "flow" | "help";
 
 export interface ModuleInfo {
   id: ModuleId;
@@ -10,6 +10,8 @@ export interface ModuleInfo {
   onder: string;
   /** Gezet als het prototype deze module nog niet heeft: wat er komt. */
   volgt?: string;
+  /** De werkomgeving geeft de inhoud (Objecten): alleen als zij erom vraagt, niet in werkbalken. */
+  vanHost?: true;
 }
 
 /** Een opdracht van een knop in de werkbalk van de werkomgeving. */
@@ -28,8 +30,16 @@ export interface PaneelProps {
   knoppen?: "rechts" | "boven";
   /** Met welke module het paneel opent (standaard Overzicht); "beoordelen" opent Toegankelijkheid en beoordeelt meteen. */
   module?: Opdracht;
-  /** Alleen deze modules tonen (bijvoorbeeld in de verkenner); zonder: alle. */
+  /** Alleen deze modules tonen (bijvoorbeeld in de verkenner); zonder: alle behalve Objecten. */
   modules?: ModuleId[];
+  /**
+   * De module Objecten: de werkomgeving tekent de inhoud zelf (in de verkenner: de gekozen
+   * bestanden en mappen). `teken` krijgt de plek als de module opengaat en geeft terug wat er
+   * bij het sluiten moet gebeuren; `teller` krijgt een functie voor het getal op de knop.
+   */
+  objecten?: { teken: (plek: HTMLElement) => () => void; teller?: (zet: (n?: number) => void) => () => void };
+  /** Als de gebruiker een andere module kiest. */
+  bijModule?: (m: ModuleId) => void;
 }
 
 export declare function Paneel(props: PaneelProps): JSX.Element;
@@ -38,15 +48,7 @@ export declare function Paneel(props: PaneelProps): JSX.Element;
 export declare function plaatsPaneel(
   element: HTMLElement,
   adapter: Adapter,
-  opties?: {
-    basis?: string;
-    sessie?: string;
-    knoppen?: "rechts" | "boven";
-    module?: Opdracht;
-    opnieuwInloggen?: () => void;
-    /** Alleen deze modules tonen (bijvoorbeeld in de verkenner); zonder: alle. */
-    modules?: ModuleId[];
-  },
+  opties?: Omit<PaneelProps, "adapter">,
 ): () => void;
 
 export declare const MODULES: ModuleInfo[];

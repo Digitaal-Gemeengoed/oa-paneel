@@ -210,8 +210,8 @@ export function AggregatieInhoud({
       )}
       {nieuw.length > 0 && (
         <Paragraph small>
-          {nieuw.length === 1 ? "Eén bestand" : `${nieuw.length} bestanden`} in deze map {nieuw.length === 1 ? "staat" : "staan"} nog niet in het platform. Leg ze vast met <b>Naar het platform</b>
-          bovenaan; dan kun je ze meteen hierbij voegen.
+          {nieuw.length === 1 ? "Eén bestand" : `${nieuw.length} bestanden`} in deze map {nieuw.length === 1 ? "staat" : "staan"} nog niet in het platform. Leg ze vast met <b>Naar het platform</b> bij{" "}
+          <b>Objecten</b>; dan kun je ze meteen hierbij voegen.
         </Paragraph>
       )}
       {elders.length > 0 && (

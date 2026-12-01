@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
   DataList,
@@ -118,6 +118,23 @@ export interface PaneelProps {
    * niet is, doet niets.
    */
   modules?: ModuleId[];
+  /**
+   * De module Objecten: de werkomgeving tekent zelf de inhoud (in de verkenner:
+   * de gekozen bestanden en mappen). `teken` krijgt de plek als de module
+   * opengaat en geeft terug wat er bij het sluiten moet gebeuren; `teller`
+   * krijgt (zolang het paneel staat) een functie voor het getal op de knop.
+   * Zonder dit is de module er niet.
+   */
+  objecten?: { teken: (plek: HTMLElement) => () => void; teller?: (zet: (n?: number) => void) => () => void };
+  /** Als de gebruiker een andere module kiest (de werkomgeving kan het onthouden). */
+  bijModule?: (m: ModuleId) => void;
+}
+
+/** De plek voor de module Objecten; de werkomgeving vult haar. */
+function Objecten({ teken }: { teken: NonNullable<PaneelProps["objecten"]>["teken"] }) {
+  const plek = useRef<HTMLDivElement>(null);
+  useEffect(() => (plek.current ? teken(plek.current) : undefined), [teken]);
+  return <div ref={plek} className="oa-objecten" />;
 }
 
 type Melding = { soort: "info" | "warning" | "error" | "ok"; tekst: string; inloggen?: boolean } | null;
@@ -126,8 +143,13 @@ type Melding = { soort: "info" | "warning" | "error" | "ok"; tekst: string; inlo
  * Het paneel van de assistent. Hetzelfde in elke werkomgeving; wat een
  * omgeving niet kan, doet de assistent op een andere manier en zegt dat.
  */
-export function Paneel({ adapter, basis = "", sessie, knoppen = "rechts", module = "ovz", opnieuwInloggen, modules }: PaneelProps) {
-  const zichtbaar = useMemo(() => (modules ? MODULES.filter((m) => modules.includes(m.id)) : MODULES), [modules]);
+export function Paneel({ adapter, basis = "", sessie, knoppen = "rechts", module = "ovz", opnieuwInloggen, modules, objecten, bijModule }: PaneelProps) {
+  const zichtbaar = useMemo(
+    () => MODULES.filter((m) => (modules ? modules.includes(m.id) : !m.vanHost) && (m.id !== "obj" || objecten)),
+    [modules, objecten],
+  );
+  const [objectenTeller, zetObjectenTeller] = useState<number | undefined>();
+  useEffect(() => objecten?.teller?.(zetObjectenTeller), [objecten]);
   const inloggen = useMemo(
     () =>
       opnieuwInloggen ??
@@ -145,6 +167,7 @@ export function Paneel({ adapter, basis = "", sessie, knoppen = "rechts", module
   const setActief = (m: ModuleId) => {
     if (zichtbaar.some((x) => x.id === m)) zetActief(m);
   };
+  useEffect(() => bijModule?.(actief), [actief, bijModule]);
   const [aanroepen, setAanroepen] = useState<Aanroep[]>([]);
   const verbinding = useMemo(
     () =>
@@ -532,6 +555,7 @@ export function Paneel({ adapter, basis = "", sessie, knoppen = "rechts", module
     ovz: aandacht.length || undefined,
     meta: ontbreekt.length || undefined,
     toeg: bevindingen === null ? undefined : openBevindingen || undefined,
+    obj: objectenTeller || undefined,
   };
   const info = zichtbaar.find((m) => m.id === actief)!;
 
@@ -598,7 +622,9 @@ export function Paneel({ adapter, basis = "", sessie, knoppen = "rechts", module
           <span className={`oa-verbonden${uit ? " oa-niet" : ""}`} title={uit ? "Niet verbonden met het platform" : "Verbonden met het platform"} aria-label={uit ? "Niet verbonden met het platform" : "Verbonden met het platform"} />
         </header>
 
-        {laden && (
+        {actief === "obj" && objecten && <Objecten teken={objecten.teken} />}
+
+        {laden && actief !== "obj" && (
           <div className="oa-laden" role="status" aria-live="polite">
             <div className="oa-laden-cirkel" aria-hidden="true" />
             <p className="oa-laden-tekst">De Assistent wordt geladen…</p>

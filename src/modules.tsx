@@ -4,7 +4,7 @@
  * rij aan de zijkant of bovenaan. Modules die het prototype nog niet heeft,
  * staan er wel in, met "volgt": zo is de hele opzet te zien.
  */
-export type ModuleId = "ovz" | "ond" | "meta" | "toeg" | "anon" | "clas" | "waar" | "flow" | "help";
+export type ModuleId = "ovz" | "obj" | "ond" | "meta" | "toeg" | "anon" | "clas" | "waar" | "flow" | "help";
 
 export interface ModuleInfo {
   id: ModuleId;
@@ -12,10 +12,16 @@ export interface ModuleInfo {
   onder: string;
   /** Nog niet gebouwd: de weergave zegt wat er komt. */
   volgt?: string;
+  /**
+   * De werkomgeving geeft de inhoud (zie PaneelProps.objecten). Alleen te zien
+   * als de werkomgeving erom vraagt; niet in de werkbalken van de editors.
+   */
+  vanHost?: true;
 }
 
 export const MODULES: ModuleInfo[] = [
   { id: "ovz", naam: "Overzicht", onder: "Status, versie en wat er nog open staat" },
+  { id: "obj", naam: "Objecten", onder: "Wat je in de verkenner hebt gekozen", vanHost: true },
   {
     id: "ond",
     naam: "Onderdelen",
@@ -45,6 +51,7 @@ export const isModule = (x: unknown): x is ModuleId => MODULES.some((m) => m.id 
 
 const PADEN: Record<ModuleId, string> = {
   ovz: "M2.5 7.5L8 3l5.5 4.5V13h-4V9.5h-3V13h-4z",
+  obj: "M2.5 4h1M6 4h7.5M2.5 8h1M6 8h7.5M2.5 12h1M6 12h7.5",
   ond: "M8 2.5l5.5 3-5.5 3-5.5-3zM2.5 8.5l5.5 3 5.5-3M2.5 11l5.5 3 5.5-3",
   meta: "M2.5 2.5h5l6 6-5 5-6-6zM5.4 5.4h.1",
   toeg: "M8 4.2a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM3 6h10M8 6v3.5M8 9.5l-2.5 4M8 9.5l2.5 4",
