@@ -341,3 +341,6 @@
 .oa-originelen { display: grid; gap: 6px; margin: 6px 0; }
 .oa-originelen .oa-let-op { color: var(--oa-waarschuwing, #8a5300); }
 .oa-kaart-kop .oa-onthuld { font-size: 0.9em; }
+/* Vernietigen en legal hold */
+.oa-kader-gevaar { border-inline-start-color: #a4262c; background: rgba(164, 38, 44, 0.07); }
+.oa-legalhold { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; margin-block-end: 8px; }

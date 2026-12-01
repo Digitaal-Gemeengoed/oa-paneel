@@ -42,6 +42,7 @@ import { Motorkap, type Aanroep } from "./Motorkap";
 import { Anonimiseren } from "./Anonimiseren";
 import { AnonimiserenInDocument } from "./AnonimiserenInDocument";
 import { Versies } from "./Versies";
+import { LegalHold, PersoonlijkVernietigen, VernietigdBlok } from "./Vernietigen";
 import { GEBEURTENIS, Icoon, isModule, MODULES, type ModuleId, type Opdracht } from "./modules";
 
 const THEMA: Record<string, string> = { haarlem: "haarlem-theme" };
@@ -600,8 +601,28 @@ export function Paneel({ adapter, basis = "", sessie, knoppen = "rechts", module
             )}
             <section className="oa-sectie" aria-labelledby="oa-stuk">
               <Heading3 id="oa-stuk">Dit stuk</Heading3>
-              {geregistreerd ? (
+              {geregistreerd && stand!.object!.vernietigd ? (
+                <VernietigdBlok
+                  object={stand!.object!}
+                  adapter={adapter}
+                  naVerwijderen={() => setMelding({ soort: "info", tekst: "De kopie is verwijderd." })}
+                />
+              ) : geregistreerd ? (
                 <>
+                  <LegalHold
+                    object={stand!.object!}
+                    beheerder={!!wie?.rollen.includes("beheerder") && !persoonlijk}
+                    bezig={bezig}
+                    uit={uit}
+                    zet={(aan, reden) =>
+                      voerUit("legalhold", async () => {
+                        const o = await verbinding.zetLegalHold(stand!.object!.identificatie, aan, reden);
+                        setStand({ ...stand!, object: o });
+                        await laadGeschiedenis({ ...stand!, object: o });
+                        setMelding({ soort: "info", tekst: aan ? "Legal hold gezet." : "Legal hold opgeheven." });
+                      })
+                    }
+                  />
                   <DataList>
                     <DataListItem>
                       <DataListKey>Soort</DataListKey>
@@ -721,6 +742,17 @@ export function Paneel({ adapter, basis = "", sessie, knoppen = "rechts", module
                             setMelding({ soort: "warning", tekst: `Versie ${nummer} is teruggezet als versie ${s.object!.versies.at(-1)!.nummer}. Staan er persoonsgegevens in, dan staan die nu weer in het document.` });
                           })
                         }
+                        vernietig={
+                          persoonlijk && !stand!.object!.legalHold
+                            ? (nummer) =>
+                                voerUit("vernietigen", async () => {
+                                  const o = await verbinding.vernietigVersie(stand!.object!.identificatie, nummer);
+                                  setStand({ ...stand!, object: o });
+                                  await laadGeschiedenis({ ...stand!, object: o });
+                                  setMelding({ soort: "info", tekst: `Versie ${nummer} is vernietigd.` });
+                                })
+                            : undefined
+                        }
                         bezig={bezig}
                         uit={uit}
                       />
@@ -742,6 +774,19 @@ export function Paneel({ adapter, basis = "", sessie, knoppen = "rechts", module
                     <SecondaryActionButton onClick={doeVersie} disabled={uit || bezig !== null || !!stand!.object!.onleesbaarGemaakt} busy={bezig === "versie"}>
                       Versie vastleggen
                     </SecondaryActionButton>
+                  )}
+                  {persoonlijk && !stand!.object!.legalHold && (
+                    <PersoonlijkVernietigen
+                      bezig={bezig}
+                      uit={uit}
+                      vernietig={() =>
+                        voerUit("vernietigen", async () => {
+                          const o = await verbinding.vernietig(stand!.object!.identificatie);
+                          setStand({ ...stand!, object: o });
+                          setMelding({ soort: "info", tekst: "Het stuk is vernietigd. Verwijder ook dit document en kopieën elders." });
+                        })
+                      }
+                    />
                   )}
                   {wie && (
                     <Vergrendeld

@@ -8,6 +8,8 @@ export interface VersiesProps {
   beheerder: boolean;
   /** Terugzetten als nieuwe versie; ontbreekt als de werkomgeving het document niet kan vervangen. */
   zetTerug?: (nummer: number, reden: string) => Promise<void>;
+  /** Een versie vernietigen (persoonlijk stuk, de maker); ontbreekt als dat niet mag. */
+  vernietig?: (nummer: number) => Promise<void>;
   bezig: string | null;
   uit: boolean;
 }
@@ -23,8 +25,10 @@ function label(v: Versie): string {
  * mag lezen. Een eerdere versie terugzetten maakt een nieuwe versie; een
  * versie met persoonsgegevens vraagt het niveau daarvan en een reden.
  */
-export function Versies({ versies, niveau, beheerder, zetTerug, bezig, uit }: VersiesProps) {
+export function Versies({ versies, niveau, beheerder, zetTerug, vernietig, bezig, uit }: VersiesProps) {
   const [kies, setKies] = useState<number | null>(null);
+  const [weg, setWeg] = useState<number | null>(null);
+  const over = versies.filter((v) => !v.vernietigd).length;
   const [reden, setReden] = useState("");
   const laatste = versies.at(-1)?.nummer;
   return (
@@ -32,6 +36,17 @@ export function Versies({ versies, niveau, beheerder, zetTerug, bezig, uit }: Ve
       {[...versies].reverse().map((v) => {
         const ppl = v.ppl ?? 0;
         const magLezen = niveau >= ppl && (!v.beperkt || beheerder);
+        if (v.vernietigd) {
+          return (
+            <li key={v.nummer}>
+              <div className="oa-versie-kop">
+                <b>Versie {v.nummer}</b>
+                <span className="oa-klein">{new Date(v.vastgelegd).toLocaleString("nl-NL", { dateStyle: "short", timeStyle: "short" })}</span>
+              </div>
+              <StatusBadge status="neutral">vernietigd op {new Date(v.vernietigd).toLocaleDateString("nl-NL")}</StatusBadge>
+            </li>
+          );
+        }
         return (
           <li key={v.nummer}>
             <div className="oa-versie-kop">
@@ -54,7 +69,33 @@ export function Versies({ versies, niveau, beheerder, zetTerug, bezig, uit }: Ve
                   Terugzetten…
                 </SubtleButton>
               )}
+              {vernietig && over > 1 && weg !== v.nummer && (
+                <SubtleButton onClick={() => setWeg(v.nummer)} disabled={uit || bezig !== null}>
+                  Vernietigen…
+                </SubtleButton>
+              )}
             </div>
+            {weg === v.nummer && (
+              <div className="oa-kader oa-kader-gevaar" role="alertdialog" aria-label={`Versie ${v.nummer} vernietigen`}>
+                <Paragraph small>
+                  Versie {v.nummer} gaat uit de opslag: de inhoud, de weergaven en het controlegetal. Alleen het nummer en het tijdstip blijven. Dit kan niet ongedaan worden
+                  gemaakt.
+                </Paragraph>
+                <div className="oa-rij">
+                  <SecondaryActionButton
+                    onClick={async () => {
+                      await vernietig!(v.nummer);
+                      setWeg(null);
+                    }}
+                    disabled={uit || bezig !== null}
+                    busy={bezig === "vernietigen"}
+                  >
+                    Versie {v.nummer} vernietigen
+                  </SecondaryActionButton>
+                  <SubtleButton onClick={() => setWeg(null)}>Annuleer</SubtleButton>
+                </div>
+              </div>
+            )}
             {kies === v.nummer && (
               <div className="oa-kader">
                 <Paragraph small>

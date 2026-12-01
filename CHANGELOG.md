@@ -1,5 +1,11 @@
 # Wijzigingen
 
+## 0.24.3 — 2026-12-01
+
+- **Vernietigen.** Overzicht: *Vernietigen…* voor een persoonlijk stuk (met bevestiging door het woord *vernietigen* te typen) en, voor informatiebeheer, *Legal hold* bij een zakelijk stuk (met reden). Versies: per versie *Vernietigen* (alleen persoonlijk, niet de laatste, geen legal hold).
+- Een vernietigd of overgebracht stuk toont het merkteken met datum en wijze; heeft de werkomgeving `verwijderKopie`, dan staat er *Deze kopie verwijderen…*. Een vernietigde versie is niet meer te openen. Ontwerp: `oa-uitrol/docs/ontwerp/vernietigen.md`.
+- oa-contract 0.16.1, oa-kern 0.16.2.
+
 ## 0.24.2 — 2026-12-01
 
 - `plaatsPaneel(..., { modules })`: een werkomgeving kan kiezen welke modules het paneel toont, in die volgorde. Niet genoemde modules staan niet in de navigatie, de sneltoetsen en de hulp, en hun aandachtspunten verschijnen niet bij Overzicht. Zonder `modules` blijft alles zoals het was. Gebruikt door de verkenner (Overzicht, Metadateren, Classificeren, Hulp).
