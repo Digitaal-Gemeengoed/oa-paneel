@@ -379,3 +379,22 @@
 .oa-woo-waarde { overflow-wrap: anywhere; }
 .oa-woo-voorbeeld { width: 100%; height: 320px; border: 1px solid var(--oa-lijn, #ccc); border-radius: 4px; background: #fff; }
 .oa-woo-beoordelen input[type="text"], .oa-woo-beoordelen textarea, .oa-woo-beoordelen select:not(.oa-woo-passages select) { display: block; width: 100%; box-sizing: border-box; margin-top: 2px; font: inherit; }
+
+/* Zoeken (OA-ontwerp woo, fase 3) */
+.oa-segment { display: flex; border: 1px solid var(--oa-lijn, #ccc); border-radius: 6px; overflow: hidden; margin: 4px 0 8px; }
+.oa-segment button { flex: 1 1 0; border: 0; background: none; padding: 5px 6px; font: inherit; font-size: 0.9em; cursor: pointer; color: inherit; }
+.oa-segment button + button { border-inline-start: 1px solid var(--oa-lijn, #ccc); }
+.oa-segment button[aria-pressed="true"] { background: var(--oa-accent, #1a5ea8); color: #fff; }
+.oa-woo-balk { display: flex; flex-direction: column; gap: 4px; padding: 6px 8px; border: 1px solid var(--oa-lijn, #ccc); border-radius: 6px; margin-bottom: 8px; }
+.oa-woo-balk select, .oa-verfijnen select, .oa-zoeken textarea { display: block; width: 100%; box-sizing: border-box; font: inherit; margin-top: 2px; }
+.oa-zoekveld { display: flex; gap: 6px; margin: 4px 0; }
+.oa-zoekveld input { flex: 1 1 auto; min-width: 0; font: inherit; padding: 4px 6px; }
+.oa-chips { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin: 6px 0; }
+.oa-chip { border: 1px solid var(--oa-lijn, #bbb); border-radius: 999px; background: #fff; padding: 1px 8px; font: inherit; font-size: 0.85em; cursor: pointer; }
+.oa-chip.gedaan { background: #eef6ea; border-color: #39870c; }
+.oa-zoekkop { justify-content: space-between; margin-top: 6px; }
+.oa-zoeklijst { list-style: none; margin: 6px 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+ol.oa-zoeklijst { list-style: decimal; padding-inline-start: 1.4em; }
+.oa-fragment { margin: 0; overflow-wrap: anywhere; }
+.oa-fragment mark { background: #fff3a8; }
+.oa-verfijnen { margin: 6px 0; }

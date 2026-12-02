@@ -1,5 +1,14 @@
 # Wijzigingen
 
+## 0.28.0 — 2026-12-02
+
+- Nieuwe module *Zoeken* (OA-ontwerp woo, fase 3), zoals de zoekpagina in de demo.
+  - Om te bewerken of voor een Woo-verzoek; in het register, op de eigen schijven of in Nextcloud (`schijven` van de werkomgeving), en in de centrale zoekindex.
+  - De zoektaal, verfijnen met aantallen, sorteren, en voorstellen uit het onderwerp.
+  - Per resultaat: toevoegen aan het dossier, of de stand; toch opnemen bij bezwaar; uit het dossier halen.
+  - Alle resultaten toevoegen, de zoekslag vastleggen, en het tabblad Inventaris.
+  - *Van jou verwacht*: toestemming als eigenaar.
+
 ## 0.27.0 — 2026-12-02
 
 - Workflow, bij een Woo-verzoek: het blok *Stukken*. Daarin metadata van alle stukken in één keer aanvullen, alles lakken als concept, en per stuk de passages met lakken en grond, iets toevoegen wat de herkenning miste, de beoordeling, het voorbeeld (of de opgeslagen gelakte versie) en bevestigen (vier ogen). Ook de inventarislijst bekijken, als CSV, of in het dossier vastleggen.

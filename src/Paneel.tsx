@@ -38,6 +38,7 @@ import {
 } from "@digitaalgemeengoed/oa-kern";
 import { Classificeren } from "./Classificeren";
 import { Workflow } from "./Workflow";
+import { Zoeken, type Schijven } from "./Zoeken";
 import { TeBeoordelen, Vergrendeld } from "./Vrijgave";
 import { Motorkap, type Aanroep } from "./Motorkap";
 import { Anonimiseren } from "./Anonimiseren";
@@ -127,6 +128,8 @@ export interface PaneelProps {
    * Zonder dit is de module er niet.
    */
   objecten?: { teken: (plek: HTMLElement) => () => void; teller?: (zet: (n?: number) => void) => () => void };
+  /** Zoeken op de eigen schijven of in de samenwerkomgeving (verkenner, Nextcloud); zonder: alleen het register. */
+  schijven?: Schijven;
   /** Als de gebruiker een andere module kiest (de werkomgeving kan het onthouden). */
   bijModule?: (m: ModuleId) => void;
 }
@@ -144,7 +147,7 @@ type Melding = { soort: "info" | "warning" | "error" | "ok"; tekst: string; inlo
  * Het paneel van de assistent. Hetzelfde in elke werkomgeving; wat een
  * omgeving niet kan, doet de assistent op een andere manier en zegt dat.
  */
-export function Paneel({ adapter, basis = "", sessie, knoppen = "rechts", module = "ovz", opnieuwInloggen, modules, objecten, bijModule }: PaneelProps) {
+export function Paneel({ adapter, basis = "", sessie, knoppen = "rechts", module = "ovz", opnieuwInloggen, modules, objecten, bijModule, schijven }: PaneelProps) {
   const zichtbaar = useMemo(
     () => MODULES.filter((m) => (modules ? modules.includes(m.id) : !m.vanHost) && (m.id !== "obj" || objecten)),
     [modules, objecten],
@@ -1232,6 +1235,8 @@ export function Paneel({ adapter, basis = "", sessie, knoppen = "rechts", module
             uit={uit}
           />
         )}
+
+        {actief === "zoek" && <Zoeken verbinding={verbinding} wie={wie} schijven={schijven} melding={(m) => setMelding(m)} fout={fout} uit={uit} />}
 
         {actief === "flow" && (
           <Workflow verbinding={verbinding} wie={wie} object={persoonlijk ? null : (stand?.object ?? null)} melding={(m) => setMelding(m)} fout={fout} uit={uit} />

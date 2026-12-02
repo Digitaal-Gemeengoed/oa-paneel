@@ -2,7 +2,7 @@ import type { Adapter } from "@digitaalgemeengoed/oa-contract";
 import type { JSX } from "react";
 
 /** De modules van de assistent, in de volgorde van de demo (MIRA). */
-export type ModuleId = "ovz" | "obj" | "ond" | "meta" | "toeg" | "anon" | "clas" | "waar" | "flow" | "help";
+export type ModuleId = "ovz" | "obj" | "ond" | "meta" | "toeg" | "anon" | "clas" | "waar" | "flow" | "zoek" | "help";
 
 export interface ModuleInfo {
   id: ModuleId;
@@ -40,6 +40,16 @@ export interface PaneelProps {
   objecten?: { teken: (plek: HTMLElement) => () => void; teller?: (zet: (n?: number) => void) => () => void };
   /** Als de gebruiker een andere module kiest. */
   bijModule?: (m: ModuleId) => void;
+  /** Zoeken op de eigen schijven of in de samenwerkomgeving (verkenner, Nextcloud); zonder: alleen het register. */
+  schijven?: Schijven;
+}
+
+/** Zoeken op naam in de bestanden van de medewerker (OA-ontwerp woo, fase 3). */
+export interface Schijven {
+  naam: string;
+  zoek(woorden: string[], niet: string[], maximaal: number): Promise<{ bestanden: import("@digitaalgemeengoed/oa-contract").SchijfTreffer[]; compleet: boolean }>;
+  tonen?(id: string): Promise<void>;
+  openen?(id: string): Promise<void>;
 }
 
 export declare function Paneel(props: PaneelProps): JSX.Element;

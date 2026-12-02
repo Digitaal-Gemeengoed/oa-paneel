@@ -10,6 +10,7 @@ import "@nl-design-system-unstable/voorbeeld-design-tokens/dist/theme.css";
 import "./paneel.css";
 
 export { Paneel, type PaneelProps };
+export type { Schijven } from "./Zoeken";
 export { MODULES, GEBEURTENIS, stuurOpdracht, icoonSvg, isModule, type ModuleId, type ModuleInfo, type Opdracht } from "./modules";
 
 /**

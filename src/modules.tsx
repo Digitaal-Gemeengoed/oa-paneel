@@ -4,7 +4,7 @@
  * rij aan de zijkant of bovenaan. Modules die het prototype nog niet heeft,
  * staan er wel in, met "volgt": zo is de hele opzet te zien.
  */
-export type ModuleId = "ovz" | "obj" | "ond" | "meta" | "toeg" | "anon" | "clas" | "waar" | "flow" | "help";
+export type ModuleId = "ovz" | "obj" | "ond" | "meta" | "toeg" | "anon" | "clas" | "waar" | "flow" | "zoek" | "help";
 
 export interface ModuleInfo {
   id: ModuleId;
@@ -44,6 +44,7 @@ export const MODULES: ModuleInfo[] = [
     volgt: "Een waarmerk legt vast dat een versie echt is en sindsdien niet is gewijzigd. Dat kan op elk moment in de levensloop en voor elke volgende versie, namens jezelf of namens de organisatie.",
   },
   { id: "flow", naam: "Workflow", onder: "Taken, stappen en termijnen" },
+  { id: "zoek", naam: "Zoeken", onder: "Om te bewerken of voor een Woo-verzoek" },
   { id: "help", naam: "Help", onder: "Wat je waar vindt" },
 ];
 
@@ -59,6 +60,7 @@ const PADEN: Record<ModuleId, string> = {
   clas: "M4 13.5v-11M4 3h8l-2 2.5 2 2.5H4",
   waar: "M8 9.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM6 9l-1 4.5 3-1.5 3 1.5-1-4.5",
   flow: "M2.5 2.5h4v3h-4zM9.5 10.5h4v3h-4zM4.5 5.5v6.5h5",
+  zoek: "M7 11.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zM10.3 10.3l3.2 3.2",
   help: "M8 13.5a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11zM6.4 6.6a1.6 1.6 0 1 1 2.4 1.4c-.5.3-.8.7-.8 1.2M8 11.2h.1",
 };
 
