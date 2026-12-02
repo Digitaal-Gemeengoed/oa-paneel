@@ -1,5 +1,9 @@
 # Wijzigingen
 
+## 0.27.0 — 2026-12-02
+
+- Workflow, bij een Woo-verzoek: het blok *Stukken*. Daarin metadata van alle stukken in één keer aanvullen, alles lakken als concept, en per stuk de passages met lakken en grond, iets toevoegen wat de herkenning miste, de beoordeling, het voorbeeld (of de opgeslagen gelakte versie) en bevestigen (vier ogen). Ook de inventarislijst bekijken, als CSV, of in het dossier vastleggen.
+
 ## 0.26.0 — 2026-12-02
 
 - Module *Workflow* is gebouwd (was *volgt*). Bovenaan *Van jou verwacht*: je open taken, ook die van je werkgroepen, met oppakken, afronden en weigeren. Bij een Woo-dossier of een stuk erin: de behandeling starten, de termijn met de stand, de stappen, verdagen, opschorten en hervatten, besluit, afronden, taken toewijzen (aan jezelf, een medewerker of een werkgroep; dossier of één stuk) en het logboek. Bij een los stuk: de taken van dat stuk.

@@ -368,3 +368,14 @@
 .oa-rij-wrap { flex-wrap: wrap; }
 .oa-logboek { list-style: none; margin: 4px 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 0.92em; }
 .oa-workflow input[type="date"], .oa-workflow input[type="text"], .oa-workflow textarea, .oa-workflow select { display: block; width: 100%; box-sizing: border-box; margin-top: 2px; font: inherit; }
+
+/* Woo, fase 2: stukken, passages en het voorbeeld */
+.oa-woo-lijst { list-style: none; margin: 6px 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.oa-woo-beoordelen { display: flex; flex-direction: column; gap: 6px; padding-top: 4px; }
+.oa-woo-passages { width: 100%; border-collapse: collapse; font-size: 0.9em; }
+.oa-woo-passages th, .oa-woo-passages td { text-align: start; vertical-align: top; padding: 3px 4px; border-block-end: 1px solid rgba(0, 0, 0, 0.08); }
+.oa-woo-passages td:first-child { width: 1.5em; }
+.oa-woo-passages select { max-width: 9.5em; font: inherit; font-size: 0.95em; }
+.oa-woo-waarde { overflow-wrap: anywhere; }
+.oa-woo-voorbeeld { width: 100%; height: 320px; border: 1px solid var(--oa-lijn, #ccc); border-radius: 4px; background: #fff; }
+.oa-woo-beoordelen input[type="text"], .oa-woo-beoordelen textarea, .oa-woo-beoordelen select:not(.oa-woo-passages select) { display: block; width: 100%; box-sizing: border-box; margin-top: 2px; font: inherit; }

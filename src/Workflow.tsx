@@ -16,6 +16,7 @@ import {
   type Werkgroep,
 } from "@digitaalgemeengoed/oa-contract";
 import type { ObjectMetStaat, Verbinding } from "@digitaalgemeengoed/oa-kern";
+import { WooStukken } from "./WooStukken";
 
 type Melding = { soort: "ok" | "info" | "error" | "warning"; tekst: string } | null;
 
@@ -156,6 +157,9 @@ export function Workflow({
           uit={uit || bezig}
           verbinding={verbinding}
           doe={doe}
+          melding={melding}
+          fout={fout}
+          herlaad={laad}
         />
       )}
 
@@ -237,6 +241,9 @@ function ProcedureBlok({
   uit,
   verbinding,
   doe,
+  melding,
+  fout,
+  herlaad,
 }: {
   p: ProcedureDetail;
   wie: WieBenIk | null;
@@ -247,6 +254,9 @@ function ProcedureBlok({
   uit: boolean;
   verbinding: Verbinding;
   doe: (werk: () => Promise<unknown>, ok: string) => Promise<void>;
+  melding: (m: Melding) => void;
+  fout: (e: unknown) => void;
+  herlaad: () => Promise<void>;
 }) {
   const def = PROCEDURES[p.soort];
   const [actie, setActie] = useState<null | "verdagen" | "opschorten" | "hervatten" | "besluit">(null);
@@ -373,6 +383,8 @@ function ProcedureBlok({
           </div>
         </div>
       )}
+
+      {p.soort === "woo-verzoek" && <WooStukken p={p} wie={wie} mag={mag} uit={uit} verbinding={verbinding} doe={doe} melding={melding} fout={fout} naWijziging={() => void herlaad()} />}
 
       <Heading3>Taken</Heading3>
       {p.taken.length ? (
