@@ -1,5 +1,9 @@
 # Wijzigingen
 
+## 0.26.0 — 2026-12-02
+
+- Module *Workflow* is gebouwd (was *volgt*). Bovenaan *Van jou verwacht*: je open taken, ook die van je werkgroepen, met oppakken, afronden en weigeren. Bij een Woo-dossier of een stuk erin: de behandeling starten, de termijn met de stand, de stappen, verdagen, opschorten en hervatten, besluit, afronden, taken toewijzen (aan jezelf, een medewerker of een werkgroep; dossier of één stuk) en het logboek. Bij een los stuk: de taken van dat stuk.
+
 ## 0.25.1 — 2026-12-02
 
 - Classificeren: zolang er geen klasse gekozen is, zegt het paneel welke attributen er na de keuze komen (bijvoorbeeld Persoonsgegevens, Juridische bewaarplicht). Ze stonden er pas na het kiezen, en waren daardoor niet te vinden.

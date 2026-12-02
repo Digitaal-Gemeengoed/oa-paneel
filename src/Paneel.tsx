@@ -37,6 +37,7 @@ import {
   type Veld,
 } from "@digitaalgemeengoed/oa-kern";
 import { Classificeren } from "./Classificeren";
+import { Workflow } from "./Workflow";
 import { TeBeoordelen, Vergrendeld } from "./Vrijgave";
 import { Motorkap, type Aanroep } from "./Motorkap";
 import { Anonimiseren } from "./Anonimiseren";
@@ -1230,6 +1231,10 @@ export function Paneel({ adapter, basis = "", sessie, knoppen = "rechts", module
             meld={(m) => setMelding(m)}
             uit={uit}
           />
+        )}
+
+        {actief === "flow" && (
+          <Workflow verbinding={verbinding} wie={wie} object={persoonlijk ? null : (stand?.object ?? null)} melding={(m) => setMelding(m)} fout={fout} uit={uit} />
         )}
 
         {info.volgt && (

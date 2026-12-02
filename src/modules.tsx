@@ -43,7 +43,7 @@ export const MODULES: ModuleInfo[] = [
     onder: "Authenticiteit en integriteit van een versie",
     volgt: "Een waarmerk legt vast dat een versie echt is en sindsdien niet is gewijzigd. Dat kan op elk moment in de levensloop en voor elke volgende versie, namens jezelf of namens de organisatie.",
   },
-  { id: "flow", naam: "Workflow", onder: "Stappen van de procedure", volgt: "Toont per stuk welke stappen zijn gezet en welke nog volgen, en wat er van jou wordt gevraagd." },
+  { id: "flow", naam: "Workflow", onder: "Taken, stappen en termijnen" },
   { id: "help", naam: "Help", onder: "Wat je waar vindt" },
 ];
 

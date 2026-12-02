@@ -353,3 +353,18 @@
 /* Knoppen: een handje bij wat je kunt aanklikken, ook in WebKitGTK (de verkenner en LibreOffice), waar de knoppen van Utrecht het niet zelf zetten. */
 .oa-paneel button:not(:disabled), .oa-paneel [role="button"]:not([aria-disabled="true"]), .oa-paneel summary, .oa-paneel label:has(> input[type="checkbox"]) { cursor: pointer; }
 .oa-paneel button:disabled { cursor: not-allowed; }
+
+/* Workflow: termijn, stappen, logboek (OA-ontwerp woo) */
+.oa-termijn { display: block; padding: 6px 8px; border-radius: 6px; background: rgba(0, 0, 0, 0.04); border-inline-start: 4px solid #39870c; }
+.oa-termijn-let-op { border-inline-start-color: #e17000; }
+.oa-termijn-te-laat { border-inline-start-color: #d52b1e; background: rgba(213, 43, 30, 0.06); }
+.oa-termijn-opgeschort, .oa-termijn-besloten { border-inline-start-color: #6b6b6b; }
+.oa-stappen { list-style: none; margin: 8px 0; padding: 0; display: flex; flex-direction: column; gap: 2px; counter-reset: stap; }
+.oa-stappen li { counter-increment: stap; display: flex; gap: 8px; align-items: center; padding: 2px 0; }
+.oa-stappen li::before { content: counter(stap); flex: 0 0 20px; height: 20px; border-radius: 50%; border: 1px solid var(--oa-lijn, #bbb); display: inline-flex; align-items: center; justify-content: center; font-size: 0.8em; }
+.oa-stappen li.voorbij::before { content: "✓"; background: #39870c; border-color: #39870c; color: #fff; }
+.oa-stappen li.nu { font-weight: 600; }
+.oa-stappen li.nu::before { background: var(--oa-accent, #1a5ea8); border-color: var(--oa-accent, #1a5ea8); color: #fff; }
+.oa-rij-wrap { flex-wrap: wrap; }
+.oa-logboek { list-style: none; margin: 4px 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 0.92em; }
+.oa-workflow input[type="date"], .oa-workflow input[type="text"], .oa-workflow textarea, .oa-workflow select { display: block; width: 100%; box-sizing: border-box; margin-top: 2px; font: inherit; }
