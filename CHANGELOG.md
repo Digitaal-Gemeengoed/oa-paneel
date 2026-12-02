@@ -1,5 +1,9 @@
 # Wijzigingen
 
+## 0.25.1 — 2026-12-02
+
+- Classificeren: zolang er geen klasse gekozen is, zegt het paneel welke attributen er na de keuze komen (bijvoorbeeld Persoonsgegevens, Juridische bewaarplicht). Ze stonden er pas na het kiezen, en waren daardoor niet te vinden.
+
 ## 0.25.0 — 2026-12-01
 
 - **Module Objecten (`obj`)**, waarvan de werkomgeving de inhoud geeft: `objecten.teken(plek)` als de module opengaat, `objecten.teller(zet)` voor het getal op de knop. Alleen te zien als de werkomgeving erom vraagt (`modules`); niet bij de standaardmodules en niet in de werkbalken van de editors (`ModuleInfo.vanHost`). In de verkenner neemt zij de plaats in van Onderdelen: de gekozen bestanden en mappen.

@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Alert, FormField, Paragraph, PrimaryActionButton, Select, SelectOption, StatusBadge, SubtleButton, Textbox, Heading3 } from "@utrecht/component-library-react";
-import { attribuutGeldt, attribuutVerplicht, bepaalBewaren, duurInWoorden, isOndersteunend, ondersteunendeKlassen, rolWaarden, voorstelPersoonsgegevens, type Adapter, type Objecttype, type WieBenIk, type ZaakClassificatie } from "@digitaalgemeengoed/oa-contract";
+import { attribuutGeldt, attribuutVerplicht, bepaalBewaren, duurInWoorden, isOndersteunend, ondersteunendeKlassen, rolWaarden, standaardVan, voorstelPersoonsgegevens, type Adapter, type Objecttype, type WieBenIk, type ZaakClassificatie } from "@digitaalgemeengoed/oa-contract";
 import { anonimiseren, classificeren, type ClassificatieAntwoord, type Klasse, type Klassetak, type Klassevoorstel, type Stand, type Verbinding } from "@digitaalgemeengoed/oa-kern";
 
 /** "vernietigen na 10 jaar" of "blijvend bewaren". */
@@ -479,6 +479,12 @@ function Formulier({ adapter, verbinding, stand, setStand, type, wie, klassen, u
         </>
       )}
 
+      {!gekozen && model.config.attributen.length > 0 && (
+        <Paragraph small>
+          Na het kiezen van een klasse vul je ook in:{" "}
+          {model.config.attributen.map((a) => `${a.label}${standaardVan(a)?.alleenBijBlijvend ? " (alleen bij blijvend bewaren)" : ""}`).join(", ")}.
+        </Paragraph>
+      )}
       {gekozen && (
         <div className="oa-gekozen">
           <Heading3>{klasseKop(gekozen)}</Heading3>
