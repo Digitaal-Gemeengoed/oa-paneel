@@ -458,6 +458,8 @@ export function Paneel({ adapter, basis = "", sessie, knoppen = "rechts", module
       });
       setStand(s);
       setAfwijking("gelijk");
+      // Samen bewerken: de anderen horen dat er een versie is (en of er opmaakprofielen mee kwamen).
+      if (s.object!.versies.length > voor) samenwerken?.versieVastgelegd({ versie: s.object!.versies.at(-1)!.nummer });
       setMelding(
         s.object!.versies.length > voor
           ? { soort: "ok", tekst: `Versie ${s.object!.versies.at(-1)!.nummer} is vastgelegd.` }
@@ -532,9 +534,24 @@ export function Paneel({ adapter, basis = "", sessie, knoppen = "rechts", module
         if (!r.ok || !j.kaartje) throw new Error(j.melding ?? `Samen bewerken is niet beschikbaar (${r.status}).`);
         return j as { kaartje: string; adres: string };
       },
+      // Het bestand van een vastgelegde versie, om de opmaakprofielen eruit over te nemen.
+      haalVersie: async (nummer: number) => {
+        const o = await verbinding.object(swObject);
+        const v = o.versies.find((x) => x.nummer === nummer);
+        if (!v) throw new Error(`Versie ${nummer} is niet gevonden.`);
+        const r = await fetch(`${basis}/api/lees/objecten/${encodeURIComponent(swObject)}/versies/${nummer}/inhoud`, {
+          credentials: "same-origin",
+          headers: { "x-oa-verzoek": "1", ...(sessie ? { authorization: `Bearer ${sessie}` } : {}) },
+        });
+        if (!r.ok) throw new Error(`De versie kon niet worden opgehaald (${r.status}).`);
+        const bytes = new Uint8Array(await r.arrayBuffer());
+        let bin = "";
+        for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+        return { inhoud: btoa(bin), formaat: v.formaat };
+      },
     });
     return () => samenwerken.ontkoppel();
-  }, [samenwerken, swObject, basis, sessie]);
+  }, [samenwerken, swObject, basis, sessie, verbinding]);
   const piiRegister = useCallback(async () => (objectId ? verbinding.piiRegister(objectId) : null), [verbinding, objectId]);
   const geregistreerd = !!stand?.object;
   const uit = onbereikbaar || !wie;

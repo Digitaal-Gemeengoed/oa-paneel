@@ -60,6 +60,8 @@ export interface SwDeelnemer {
   kleur: string;
   editor: string;
   blok: string | null;
+  /** De plek in de tekst van dat blok (al omgerekend naar dit document). */
+  kolom: number | null;
   zelf: boolean;
   /** Langer dan 30 seconden niets gedaan. */
   gedimd: boolean;
@@ -67,7 +69,7 @@ export interface SwDeelnemer {
 
 export interface SwBanner {
   id: number;
-  soort: "uitnodiging" | "versie" | "geweigerd" | "verbinding" | "toegang" | "info";
+  soort: "uitnodiging" | "versie" | "geweigerd" | "verbinding" | "toegang" | "stijlen" | "info";
   tekst: string;
 }
 
@@ -84,8 +86,20 @@ export interface SamenwerkStand {
   vragen: { vraagId: string; naam: string }[];
   wachtOpToegang: boolean;
   laatsteVersie: { versie: number; door: string } | null;
+  /** De blokken van het document, voor de kaart met de cursors van de anderen. */
+  kaart: SwKaartBlok[];
+  /** Een ander wijzigde opmaakprofielen en legde een versie vast; kan: deze editor kan ze overnemen. */
+  stijlenOvernemen: { versie: number; door: string; kan: boolean } | null;
   banners: SwBanner[];
   melding: string | null;
+}
+
+export interface SwKaartBlok {
+  id: string;
+  soort: "alinea" | "kop" | "lijst";
+  niveau: number;
+  lengte: number;
+  begin: string;
 }
 
 export interface SwKaartje {
@@ -96,7 +110,12 @@ export interface SwKaartje {
 
 /** Wat de werkomgeving voor samen bewerken geeft; het paneel vraagt het kaartje bij de integratielaag. */
 export interface SamenwerkenBron {
-  koppel(o: { object: string; kaartje: (modus?: SwModus) => Promise<SwKaartje> }): void;
+  koppel(o: {
+    object: string;
+    kaartje: (modus?: SwModus) => Promise<SwKaartje>;
+    /** Het bestand van een vastgelegde versie (base64), om opmaakprofielen over te nemen. */
+    haalVersie?: (versie: number) => Promise<{ inhoud: string; formaat: string }>;
+  }): void;
   ontkoppel(): void;
   abonneer(f: (s: SamenwerkStand) => void): () => void;
   doeMee(modus?: SwModus): Promise<void>;
@@ -106,7 +125,10 @@ export interface SamenwerkenBron {
   beantwoord(vraagId: string, besluit: SwBesluit): void;
   vraagToegang(): void;
   draagOver(sub: string): void;
-  gaNaar(blok: string): Promise<void>;
+  gaNaar(blok: string, kolom?: number): Promise<void>;
+  /** Het paneel legde een versie vast: de anderen horen het (en kunnen opmaakprofielen overnemen). */
+  versieVastgelegd(v: { versie: number }): void;
+  neemStijlenOver(): Promise<void>;
   sluitBanner(id: number): void;
 }
 

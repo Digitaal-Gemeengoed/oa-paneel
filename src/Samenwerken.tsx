@@ -19,13 +19,15 @@ export interface SwDeelnemer {
   kleur: string;
   editor: string;
   blok: string | null;
+  /** De plek in de tekst van dat blok (al omgerekend naar dit document). */
+  kolom: number | null;
   zelf: boolean;
   gedimd: boolean;
 }
 
 export interface SwBanner {
   id: number;
-  soort: "uitnodiging" | "versie" | "geweigerd" | "verbinding" | "toegang" | "info";
+  soort: "uitnodiging" | "versie" | "geweigerd" | "verbinding" | "toegang" | "stijlen" | "info";
   tekst: string;
 }
 
@@ -41,8 +43,20 @@ export interface SamenwerkStand {
   vragen: { vraagId: string; naam: string }[];
   wachtOpToegang: boolean;
   laatsteVersie: { versie: number; door: string } | null;
+  /** De blokken van het document, voor de kaart met de cursors van de anderen. */
+  kaart: SwKaartBlok[];
+  /** Een ander wijzigde opmaakprofielen en legde een versie vast; kan: deze editor kan ze overnemen. */
+  stijlenOvernemen: { versie: number; door: string; kan: boolean } | null;
   banners: SwBanner[];
   melding: string | null;
+}
+
+export interface SwKaartBlok {
+  id: string;
+  soort: "alinea" | "kop" | "lijst";
+  niveau: number;
+  lengte: number;
+  begin: string;
 }
 
 export interface SwKaartje {
@@ -53,7 +67,12 @@ export interface SwKaartje {
 
 /** Wat de werkomgeving geeft (in oa-adapters: de klasse Samenwerken). */
 export interface SamenwerkenBron {
-  koppel(o: { object: string; kaartje: (modus?: SwModus) => Promise<SwKaartje> }): void;
+  koppel(o: {
+    object: string;
+    kaartje: (modus?: SwModus) => Promise<SwKaartje>;
+    /** Het bestand van een vastgelegde versie (base64), om opmaakprofielen over te nemen. */
+    haalVersie?: (versie: number) => Promise<{ inhoud: string; formaat: string }>;
+  }): void;
   ontkoppel(): void;
   abonneer(f: (s: SamenwerkStand) => void): () => void;
   doeMee(modus?: SwModus): Promise<void>;
@@ -63,7 +82,10 @@ export interface SamenwerkenBron {
   beantwoord(vraagId: string, besluit: SwBesluit): void;
   vraagToegang(): void;
   draagOver(sub: string): void;
-  gaNaar(blok: string): Promise<void>;
+  gaNaar(blok: string, kolom?: number): Promise<void>;
+  /** Het paneel legde een versie vast: de anderen horen het (en kunnen opmaakprofielen overnemen). */
+  versieVastgelegd(v: { versie: number }): void;
+  neemStijlenOver(): Promise<void>;
   sluitBanner(id: number): void;
 }
 
@@ -103,7 +125,7 @@ export function Deelnemersbalk({ bron, stand, open }: { bron: SamenwerkenBron; s
   if (!stand) return null;
   const inKamer = stand.fase === "verbonden" || stand.fase === "opnieuw" || stand.fase === "verbinden";
   const anderen = stand.deelnemers.filter((d) => !d.zelf);
-  const iets = inKamer || stand.uitnodiging.length > 0 || stand.banners.length > 0 || stand.vragen.length > 0;
+  const iets = inKamer || stand.uitnodiging.length > 0 || stand.banners.length > 0 || stand.vragen.length > 0 || !!stand.stijlenOvernemen;
   if (!iets) return null;
   const getoond = stand.deelnemers.slice(0, 4);
   const meer = stand.deelnemers.length - getoond.length;
@@ -144,6 +166,19 @@ export function Deelnemersbalk({ bron, stand, open }: { bron: SamenwerkenBron; s
             </span>
           </div>
         ))}
+        {stand.stijlenOvernemen && (
+          <div className="oa-sw-banner oa-sw-stijlen">
+            <span>
+              {stand.stijlenOvernemen.door} heeft versie {stand.stijlenOvernemen.versie} vastgelegd, met gewijzigde opmaakprofielen.
+              {!stand.stijlenOvernemen.kan && " Sluit het document en open het opnieuw om ze te krijgen."}
+            </span>
+            {stand.stijlenOvernemen.kan && (
+              <span className="oa-sw-knoppen">
+                <SecondaryActionButton onClick={() => void bron.neemStijlenOver()}>Opmaakprofielen overnemen</SecondaryActionButton>
+              </span>
+            )}
+          </div>
+        )}
         {stand.banners.map((b) => (
           <div key={b.id} className={`oa-sw-banner oa-sw-${b.soort}`}>
             <span>{b.tekst}</span>
@@ -153,6 +188,46 @@ export function Deelnemersbalk({ bron, stand, open }: { bron: SamenwerkenBron; s
           </div>
         ))}
       </div>
+    </div>
+  );
+}
+
+/**
+ * De kaart van het document: elke alinea een lijn (koppen met hun tekst), met
+ * een streepje en een ballon met initialen waar de anderen werken. In het
+ * document zelf kan dat niet zonder het document te wijzigen; zie het ontwerp.
+ */
+function Kaart({ bron, stand }: { bron: SamenwerkenBron; stand: SamenwerkStand }) {
+  if (!stand.kaart.length) return null;
+  const opBlok = new Map<string, SwDeelnemer[]>();
+  for (const d of stand.deelnemers) if (d.blok && !d.gedimd) opBlok.set(d.blok, [...(opBlok.get(d.blok) ?? []), d]);
+  const klein = stand.kaart.length > 120;
+  return (
+    <div className={`oa-sw-kaart${klein ? " oa-sw-kaart-klein" : ""}`} aria-label="Kaart van het document met de plek van de deelnemers">
+      {stand.kaart.map((b) => {
+        const breedte = b.soort === "kop" ? 100 : Math.max(8, Math.min(100, b.lengte / 1.2));
+        return (
+          <div key={b.id} className={`oa-sw-rij oa-sw-rij-${b.soort}`} title={b.begin}>
+            {b.soort === "kop" && b.niveau <= 2 && !klein ? <span className="oa-sw-rij-kop">{b.begin || "…"}</span> : <span className="oa-sw-lijn" style={{ width: `${breedte}%` }} />}
+            {(opBlok.get(b.id) ?? []).map((d) => {
+              const deel = d.kolom !== null && b.lengte > 0 ? Math.min(1, d.kolom / b.lengte) : 0;
+              return (
+                <button
+                  key={d.client}
+                  type="button"
+                  className={`oa-sw-caret${d.zelf ? " oa-sw-zelf" : ""}`}
+                  style={{ left: `${deel * breedte}%`, color: d.kleur }}
+                  title={`${d.naam}${d.zelf ? " (jij)" : ""}: “${b.begin.slice(0, 40)}”`}
+                  aria-label={`Ga naar waar ${d.zelf ? "jij" : d.naam} werkt`}
+                  onClick={() => void bron.gaNaar(b.id, d.kolom ?? undefined)}
+                >
+                  {!d.zelf && <span className="oa-sw-ballon" style={{ background: d.kleur }}>{d.initialen}</span>}
+                </button>
+              );
+            })}
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -212,10 +287,11 @@ export function SamenwerkenModule({ bron, stand, object }: { bron: SamenwerkenBr
                 <span className="oa-klein">
                   {editorNaam(d.editor)}
                   {d.gedimd && " · even niet actief"}
+                  {!d.zelf && d.blok && waar(stand, d.blok) && ` · bij “${waar(stand, d.blok)}”`}
                 </span>
               </span>
               {!d.zelf && d.blok && (
-                <SubtleButton onClick={() => void bron.gaNaar(d.blok!)} aria-label={`Ga naar waar ${d.naam} werkt`}>
+                <SubtleButton onClick={() => void bron.gaNaar(d.blok!, d.kolom ?? undefined)} aria-label={`Ga naar waar ${d.naam} werkt`}>
                   Ga naar
                 </SubtleButton>
               )}
@@ -224,6 +300,13 @@ export function SamenwerkenModule({ bron, stand, object }: { bron: SamenwerkenBr
         </ul>
         {stand.fase === "opnieuw" && <Paragraph small>Verbinding weg; wordt hersteld. Je kunt doorwerken.</Paragraph>}
       </section>
+
+      {stand.kaart.length > 0 && (
+        <section className="oa-sectie" aria-label="Waar wordt gewerkt">
+          <Paragraph small>Waar wordt gewerkt (klik om erheen te gaan):</Paragraph>
+          <Kaart bron={bron} stand={stand} />
+        </section>
+      )}
 
       <section className="oa-sectie" aria-label="Werkwijze">
         <Paragraph>
@@ -296,6 +379,12 @@ export function SamenwerkenModule({ bron, stand, object }: { bron: SamenwerkenBr
       </section>
     </>
   );
+}
+
+/** Het begin van de kop of alinea waar iemand werkt, kort. */
+function waar(stand: SamenwerkStand, blok: string): string {
+  const b = stand.kaart.find((x) => x.id === blok);
+  return b ? (b.begin.length > 30 ? `${b.begin.slice(0, 30)}…` : b.begin) : "";
 }
 
 function namen(n: string[]): string {

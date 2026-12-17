@@ -437,3 +437,19 @@ ol.oa-zoeklijst { list-style: decimal; padding-inline-start: 1.4em; }
 .oa-sw-over select { font: inherit; }
 .oa-sw-fout { color: #a4262c; }
 .oa-knoppenrij { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0; }
+
+/* Kaart van het document: een lijn per alinea, met de cursors van de anderen */
+.oa-sw-kaart { max-height: 280px; overflow-y: auto; padding: 14px 6px 4px; border: 1px solid var(--oa-lijn, #e0e0e0); border-radius: 6px; }
+.oa-sw-rij { position: relative; min-height: 5px; margin: 0 0 3px; }
+.oa-sw-kaart-klein .oa-sw-rij { min-height: 3px; margin-bottom: 1px; }
+.oa-sw-lijn { display: block; height: 4px; border-radius: 2px; background: color-mix(in srgb, currentColor 18%, transparent); }
+.oa-sw-kaart-klein .oa-sw-lijn { height: 2px; }
+.oa-sw-rij-kop { display: block; font-size: 0.6875rem; font-weight: 600; line-height: 1.3; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0.8; }
+.oa-sw-caret { position: absolute; top: -3px; width: 2px; height: 12px; padding: 0; border: 0; background: currentColor; cursor: pointer; }
+.oa-sw-caret:focus-visible { outline: 2px solid var(--oa-accent, #1a5ea8); outline-offset: 2px; }
+.oa-sw-caret.oa-sw-zelf { opacity: 0.5; }
+.oa-sw-ballon {
+  position: absolute; bottom: 100%; left: -1px; margin-bottom: 1px; padding: 0 4px; border-radius: 6px 6px 6px 0;
+  color: #fff; font-size: 0.625rem; font-weight: 700; line-height: 1.5; white-space: nowrap; pointer-events: none;
+}
+.oa-sw-stijlen { border-color: #6a1b9a; }

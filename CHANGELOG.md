@@ -1,5 +1,11 @@
 # Wijzigingen
 
+## 0.30.0 — 2026-12-17
+
+- Samen bewerken, module Samenwerken: **kaart van het document** met een lijn per alinea (koppen met hun tekst) en een streepje met een ballon met initialen waar de anderen werken; klikken gaat erheen (`gaNaar(blok, kolom)`). Bij elke deelnemer ook bij welke alinea hij werkt.
+- **Opmaakprofielen**: een banner als een ander profielen wijzigde, en na zijn volgende versie *Opmaakprofielen overnemen* (`neemStijlenOver`); kan de editor dat niet, dan de raad om het document opnieuw te openen.
+- Na *Versie vastleggen* hoort de samenwerkmodule het (`versieVastgelegd`); voor het overnemen geeft het paneel het bestand van een versie (`haalVersie` bij `koppel`).
+
 ## 0.29.0 — 2026-12-17
 
 - Samen bewerken (RTC 0.1, W3): nieuwe optie `samenwerken` (`SamenwerkenBron`). De werkomgeving geeft de samenwerkmodule (oa-adapters, `Samenwerken`); het paneel kent alleen haar toestand en acties, niets van Yjs.

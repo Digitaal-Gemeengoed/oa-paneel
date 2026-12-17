@@ -11,7 +11,7 @@ import "./paneel.css";
 
 export { Paneel, type PaneelProps };
 export type { Schijven } from "./Zoeken";
-export type { SamenwerkenBron, SamenwerkStand, SwBanner, SwBesluit, SwDeelnemer, SwKaartje, SwModus } from "./Samenwerken";
+export type { SamenwerkenBron, SamenwerkStand, SwBanner, SwBesluit, SwDeelnemer, SwKaartBlok, SwKaartje, SwModus } from "./Samenwerken";
 export { MODULES, GEBEURTENIS, stuurOpdracht, icoonSvg, isModule, type ModuleId, type ModuleInfo, type Opdracht } from "./modules";
 
 /**
