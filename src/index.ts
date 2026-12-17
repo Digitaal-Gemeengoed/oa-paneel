@@ -11,6 +11,7 @@ import "./paneel.css";
 
 export { Paneel, type PaneelProps };
 export type { Schijven } from "./Zoeken";
+export type { SamenwerkenBron, SamenwerkStand, SwBanner, SwBesluit, SwDeelnemer, SwKaartje, SwModus } from "./Samenwerken";
 export { MODULES, GEBEURTENIS, stuurOpdracht, icoonSvg, isModule, type ModuleId, type ModuleInfo, type Opdracht } from "./modules";
 
 /**
@@ -21,7 +22,7 @@ export { MODULES, GEBEURTENIS, stuurOpdracht, icoonSvg, isModule, type ModuleId,
 export function plaatsPaneel(
   element: HTMLElement,
   adapter: Adapter,
-  opties: Pick<PaneelProps, "basis" | "sessie" | "knoppen" | "module" | "opnieuwInloggen" | "modules" | "objecten" | "bijModule"> = {},
+  opties: Pick<PaneelProps, "basis" | "sessie" | "knoppen" | "module" | "opnieuwInloggen" | "modules" | "objecten" | "bijModule" | "schijven" | "samenwerken"> = {},
 ): () => void {
   const wortel = createRoot(element);
   wortel.render(createElement(Paneel, { adapter, ...opties }));

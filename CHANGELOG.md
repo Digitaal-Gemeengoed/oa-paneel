@@ -1,5 +1,12 @@
 # Wijzigingen
 
+## 0.29.0 — 2026-12-17
+
+- Samen bewerken (RTC 0.1, W3): nieuwe optie `samenwerken` (`SamenwerkenBron`). De werkomgeving geeft de samenwerkmodule (oa-adapters, `Samenwerken`); het paneel kent alleen haar toestand en acties, niets van Yjs.
+  - **Deelnemersbalk** bovenin, in elke module: rondjes met initialen in de eigen kleur (gedimd na 30 seconden), *alleen lezen* en *exclusief*, de status van de verbinding; klikken opent de module. Daaronder banners (`aria-live`): de uitnodiging (*… heeft dit document ook open. Samen bewerken?*), een toegangsvraag voor de gastheer (toelaten, alleen lezen, weigeren, iedereen toelaten), een nieuwe versie, een geweigerde wijziging, verbinding weg.
+  - **Module Samenwerken** (`samw`): starten (open of exclusief), deelnemers met editor en *Ga naar*, de werkwijze (exclusief maken, iedereen toelaten, gastheer overdragen, toegang vragen), vergrendelde alinea's en *Sessie verlaten*. Alleen te zien als de werkomgeving `samenwerken` geeft.
+  - Het paneel vraagt het kaartje bij de integratielaag (`POST /api/lees/samenwerken/kaartje`) zodra het stuk in het register staat.
+
 ## 0.28.0 — 2026-12-02
 
 - Nieuwe module *Zoeken* (OA-ontwerp woo, fase 3), zoals de zoekpagina in de demo.

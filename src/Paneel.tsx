@@ -47,6 +47,7 @@ import { Versies } from "./Versies";
 import { LegalHold, PersoonlijkVernietigen, VernietigdBlok } from "./Vernietigen";
 import { AggregatieInhoud, GeerfdeClassificatie, HoortBij, NIVEAUNAAM, naamVan } from "./Aggregatie";
 import { GEBEURTENIS, Icoon, isModule, MODULES, type ModuleId, type Opdracht } from "./modules";
+import { Deelnemersbalk, SamenwerkenModule, useSamenwerkStand, type SamenwerkenBron, type SwModus } from "./Samenwerken";
 
 const THEMA: Record<string, string> = { haarlem: "haarlem-theme" };
 /** Thema's waarvan de tokens al in het paneel zitten (index.ts). */
@@ -132,6 +133,12 @@ export interface PaneelProps {
   schijven?: Schijven;
   /** Als de gebruiker een andere module kiest (de werkomgeving kan het onthouden). */
   bijModule?: (m: ModuleId) => void;
+  /**
+   * Samen bewerken (RTC 0.1): de werkomgeving geeft de samenwerkmodule
+   * (oa-adapters, Samenwerken). Zonder: geen deelnemersbalk en geen module
+   * Samenwerken.
+   */
+  samenwerken?: SamenwerkenBron;
 }
 
 /** De plek voor de module Objecten; de werkomgeving vult haar. */
@@ -147,11 +154,12 @@ type Melding = { soort: "info" | "warning" | "error" | "ok"; tekst: string; inlo
  * Het paneel van de assistent. Hetzelfde in elke werkomgeving; wat een
  * omgeving niet kan, doet de assistent op een andere manier en zegt dat.
  */
-export function Paneel({ adapter, basis = "", sessie, knoppen = "rechts", module = "ovz", opnieuwInloggen, modules, objecten, bijModule, schijven }: PaneelProps) {
+export function Paneel({ adapter, basis = "", sessie, knoppen = "rechts", module = "ovz", opnieuwInloggen, modules, objecten, bijModule, schijven, samenwerken }: PaneelProps) {
   const zichtbaar = useMemo(
-    () => MODULES.filter((m) => (modules ? modules.includes(m.id) : !m.vanHost) && (m.id !== "obj" || objecten)),
-    [modules, objecten],
+    () => MODULES.filter((m) => (modules ? modules.includes(m.id) : !m.vanHost) && (m.id !== "obj" || objecten) && (m.id !== "samw" || samenwerken)),
+    [modules, objecten, samenwerken],
   );
+  const swStand = useSamenwerkStand(samenwerken);
   const [objectenTeller, zetObjectenTeller] = useState<number | undefined>();
   useEffect(() => objecten?.teller?.(zetObjectenTeller), [objecten]);
   const inloggen = useMemo(
@@ -507,6 +515,26 @@ export function Paneel({ adapter, basis = "", sessie, knoppen = "rechts", module
 
   const kanTonen = heeftVermogen(omgeving, "plek-tonen") && !!adapter.toonPlek;
   const objectId = stand?.object?.identificatie ?? null;
+  // Samen bewerken: zodra het stuk in het register staat, weet de samenwerkmodule welk object open is.
+  const swObject = samenwerken && objectId && !isMap ? objectId : null;
+  useEffect(() => {
+    if (!samenwerken || !swObject) return;
+    samenwerken.koppel({
+      object: swObject,
+      kaartje: async (modus?: SwModus) => {
+        const r = await fetch(`${basis}/api/lees/samenwerken/kaartje`, {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "content-type": "application/json", "x-oa-verzoek": "1", ...(sessie ? { authorization: `Bearer ${sessie}` } : {}) },
+          body: JSON.stringify({ object: swObject, modus }),
+        });
+        const j = (await r.json().catch(() => ({}))) as { melding?: string; kaartje?: string; adres?: string };
+        if (!r.ok || !j.kaartje) throw new Error(j.melding ?? `Samen bewerken is niet beschikbaar (${r.status}).`);
+        return j as { kaartje: string; adres: string };
+      },
+    });
+    return () => samenwerken.ontkoppel();
+  }, [samenwerken, swObject, basis, sessie]);
   const piiRegister = useCallback(async () => (objectId ? verbinding.piiRegister(objectId) : null), [verbinding, objectId]);
   const geregistreerd = !!stand?.object;
   const uit = onbereikbaar || !wie;
@@ -560,6 +588,7 @@ export function Paneel({ adapter, basis = "", sessie, knoppen = "rechts", module
     meta: ontbreekt.length || undefined,
     toeg: bevindingen === null ? undefined : openBevindingen || undefined,
     obj: objectenTeller || undefined,
+    samw: swStand && swStand.deelnemers.length > 1 ? swStand.deelnemers.length : undefined,
   };
   const info = zichtbaar.find((m) => m.id === actief)!;
 
@@ -605,6 +634,7 @@ export function Paneel({ adapter, basis = "", sessie, knoppen = "rechts", module
     <div className={`oa-paneel oa-knoppen-${knoppen} ${wie ? (THEMA[wie.gemeente] ?? huisstijl) : huisstijl}`}>
       {knoppen === "boven" && rij}
       <div className="oa-hoofd" role="tabpanel" id="oa-weergave" aria-labelledby={`oa-tab-${actief}`}>
+        {samenwerken && <Deelnemersbalk bron={samenwerken} stand={swStand} open={() => setActief("samw")} />}
         <header className="oa-kop">
           <span className="oa-kop-icoon"><Icoon id={actief} grootte={20} /></span>
           <div>
@@ -1237,6 +1267,8 @@ export function Paneel({ adapter, basis = "", sessie, knoppen = "rechts", module
         )}
 
         {actief === "zoek" && <Zoeken verbinding={verbinding} wie={wie} schijven={schijven} melding={(m) => setMelding(m)} fout={fout} uit={uit} />}
+
+        {actief === "samw" && samenwerken && <SamenwerkenModule bron={samenwerken} stand={swStand} object={swObject} />}
 
         {actief === "flow" && (
           <Workflow verbinding={verbinding} wie={wie} object={persoonlijk ? null : (stand?.object ?? null)} melding={(m) => setMelding(m)} fout={fout} uit={uit} />

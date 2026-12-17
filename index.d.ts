@@ -2,7 +2,7 @@ import type { Adapter } from "@digitaalgemeengoed/oa-contract";
 import type { JSX } from "react";
 
 /** De modules van de assistent, in de volgorde van de demo (MIRA). */
-export type ModuleId = "ovz" | "obj" | "ond" | "meta" | "toeg" | "anon" | "clas" | "waar" | "flow" | "zoek" | "help";
+export type ModuleId = "ovz" | "obj" | "ond" | "meta" | "toeg" | "anon" | "clas" | "waar" | "flow" | "samw" | "zoek" | "help";
 
 export interface ModuleInfo {
   id: ModuleId;
@@ -42,6 +42,72 @@ export interface PaneelProps {
   bijModule?: (m: ModuleId) => void;
   /** Zoeken op de eigen schijven of in de samenwerkomgeving (verkenner, Nextcloud); zonder: alleen het register. */
   schijven?: Schijven;
+  /**
+   * Samen bewerken (RTC 0.1): de samenwerkmodule van de werkomgeving (oa-adapters: Samenwerken).
+   * Zonder: geen deelnemersbalk en geen module Samenwerken.
+   */
+  samenwerken?: SamenwerkenBron;
+}
+
+export type SwModus = "open" | "exclusief";
+export type SwBesluit = "toelaten" | "lezen" | "weigeren" | "iedereen";
+
+export interface SwDeelnemer {
+  client: number;
+  sub: string;
+  naam: string;
+  initialen: string;
+  kleur: string;
+  editor: string;
+  blok: string | null;
+  zelf: boolean;
+  /** Langer dan 30 seconden niets gedaan. */
+  gedimd: boolean;
+}
+
+export interface SwBanner {
+  id: number;
+  soort: "uitnodiging" | "versie" | "geweigerd" | "verbinding" | "toegang" | "info";
+  tekst: string;
+}
+
+/** De toestand van samen bewerken, zoals het paneel haar toont. */
+export interface SamenwerkStand {
+  fase: "uit" | "klaar" | "verbinden" | "verbonden" | "opnieuw" | "fout";
+  rol: "schrijven" | "lezen" | null;
+  modus: SwModus;
+  gastheer: string | null;
+  ikBenGastheer: boolean;
+  uitnodiging: { sub: string; naam: string }[];
+  deelnemers: SwDeelnemer[];
+  grendels: { blok: string; door: string; tekst: string }[];
+  vragen: { vraagId: string; naam: string }[];
+  wachtOpToegang: boolean;
+  laatsteVersie: { versie: number; door: string } | null;
+  banners: SwBanner[];
+  melding: string | null;
+}
+
+export interface SwKaartje {
+  kaartje: string;
+  adres: string;
+  recht?: "schrijven" | "lezen";
+}
+
+/** Wat de werkomgeving voor samen bewerken geeft; het paneel vraagt het kaartje bij de integratielaag. */
+export interface SamenwerkenBron {
+  koppel(o: { object: string; kaartje: (modus?: SwModus) => Promise<SwKaartje> }): void;
+  ontkoppel(): void;
+  abonneer(f: (s: SamenwerkStand) => void): () => void;
+  doeMee(modus?: SwModus): Promise<void>;
+  weiger(): void;
+  verlaat(): Promise<void>;
+  zetModus(m: SwModus): void;
+  beantwoord(vraagId: string, besluit: SwBesluit): void;
+  vraagToegang(): void;
+  draagOver(sub: string): void;
+  gaNaar(blok: string): Promise<void>;
+  sluitBanner(id: number): void;
 }
 
 /** Zoeken op naam in de bestanden van de medewerker (OA-ontwerp woo, fase 3). */

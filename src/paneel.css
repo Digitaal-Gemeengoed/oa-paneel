@@ -398,3 +398,42 @@ ol.oa-zoeklijst { list-style: decimal; padding-inline-start: 1.4em; }
 .oa-fragment { margin: 0; overflow-wrap: anywhere; }
 .oa-fragment mark { background: #fff3a8; }
 .oa-verfijnen { margin: 6px 0; }
+
+/* --- Samen bewerken: deelnemersbalk en module Samenwerken -------------------- */
+.oa-sw { margin: 0 0 8px; }
+.oa-sw-balk {
+  display: flex; align-items: center; gap: 8px; width: 100%;
+  padding: 4px 6px; border: 1px solid var(--oa-lijn, #d6d6d6); border-radius: 6px;
+  background: transparent; color: inherit; font: inherit; cursor: pointer; text-align: start;
+}
+.oa-sw-balk:focus-visible { outline: 2px solid var(--oa-accent, #1a5ea8); outline-offset: 1px; }
+.oa-sw-rondjes { display: flex; flex: 1; }
+.oa-sw-rondjes .oa-sw-rondje + .oa-sw-rondje { margin-inline-start: -6px; }
+.oa-sw-rondje {
+  display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+  color: #fff; font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.02em;
+  border: 2px solid #fff; flex: none;
+}
+.oa-sw-rondje.oa-sw-klein { width: 30px; height: 30px; }
+.oa-sw-gedimd { opacity: 0.45; }
+.oa-sw-meer { align-self: center; margin-inline-start: 4px; font-size: 0.75rem; }
+.oa-sw-label { font-size: 0.75rem; padding: 1px 6px; border-radius: 8px; background: var(--oa-vlak, #f2f2f2); }
+.oa-sw-status { width: 8px; height: 8px; border-radius: 50%; background: #2e7d32; flex: none; }
+.oa-sw-opnieuw, .oa-sw-verbinden { background: #b86e00; }
+.oa-sw-banners:empty { display: none; }
+.oa-sw-banner {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 6px;
+  padding: 6px 8px; border-radius: 4px; border-inline-start: 4px solid var(--oa-accent, #1a5ea8);
+  background: color-mix(in srgb, var(--oa-accent, #1a5ea8) 8%, transparent); font-size: 0.8125rem;
+}
+.oa-sw-banner > span:first-child { flex: 1 1 12em; }
+.oa-sw-geweigerd, .oa-sw-verbinding { border-color: #b86e00; background: #fff4ce; }
+.oa-sw-knoppen { display: flex; flex-wrap: wrap; gap: 4px; }
+.oa-sw-sluit { border: 0; background: transparent; font-size: 1.1rem; line-height: 1; cursor: pointer; color: inherit; padding: 0 4px; }
+.oa-sw-lijst, .oa-sw-grendels { list-style: none; margin: 0; padding: 0; }
+.oa-sw-lijst li { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--oa-lijn, #e6e6e6); }
+.oa-sw-naam { flex: 1; }
+.oa-sw-grendels li { padding: 2px 0; font-size: 0.8125rem; }
+.oa-sw-over select { font: inherit; }
+.oa-sw-fout { color: #a4262c; }
+.oa-knoppenrij { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0; }
